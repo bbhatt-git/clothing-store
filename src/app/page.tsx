@@ -26,13 +26,21 @@ export default async function HomePage() {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <section className="text-center mb-12">
-        <h1 className="text-4xl font-extrabold tracking-tight font-headline lg:text-5xl">
-          Discover Your Style
+      <section className="text-center mb-16">
+        <h1 className="text-5xl font-extrabold tracking-tight font-headline lg:text-7xl">
+          Elevate Your Style
         </h1>
-        <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">
-          Browse our curated collection of high-quality apparel.
+        <p className="mt-6 max-w-2xl mx-auto text-lg text-muted-foreground">
+          Discover our curated collection of premium apparel. Unmatched quality, unbeatable style.
         </p>
+        <div className="mt-8 flex justify-center gap-4">
+            <Button asChild size="lg">
+                <Link href="/shop">Shop Now</Link>
+            </Button>
+             <Button asChild size="lg" variant="outline">
+                <Link href="/about">Learn More</Link>
+            </Button>
+        </div>
       </section>
 
       {products.length === 0 ? (
@@ -44,7 +52,10 @@ export default async function HomePage() {
           </Button>
         </div>
       ) : (
+        <>
+        <h2 className="text-3xl font-bold text-center mb-8 font-headline">Featured Products</h2>
         <ProductTabs products={products} />
+        </>
       )}
     </div>
   );
