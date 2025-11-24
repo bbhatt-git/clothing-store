@@ -55,8 +55,8 @@ export default function NewProductPage() {
     
     let finalImageUrls = imageUrls;
     if (finalImageUrls.length === 0) {
-        const randomImage = PlaceHolderImages[Math.floor(Math.random() * PlaceHolderImages.length)];
-        finalImageUrls = [randomImage.imageUrl];
+        const defaultImage = PlaceHolderImages.find(img => img.id === 'default-product');
+        finalImageUrls = defaultImage ? [defaultImage.imageUrl] : ['https://picsum.photos/seed/default/600/800'];
     }
 
     const newProduct = {
@@ -195,5 +195,3 @@ export default function NewProductPage() {
     </div>
   );
 }
-
-    

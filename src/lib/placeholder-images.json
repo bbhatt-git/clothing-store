@@ -1,6 +1,12 @@
 {
   "placeholderImages": [
     {
+      "id": "default-product",
+      "description": "A default placeholder image for a product.",
+      "imageUrl": "https://images.unsplash.com/photo-1703672038110-c369d457c9b9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8cHJvZHVjdCUyMHBsYWNlaG9sZGVyfGVufDB8fHx8MTc2Mzk5MzM0NHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "product placeholder"
+    },
+    {
       "id": "classic-tee",
       "description": "A classic white t-shirt for everyday wear.",
       "imageUrl": "https://images.unsplash.com/photo-1576417677573-8454350443ec?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHx3aGl0ZSUyMHQtc2hpcnR8ZW58MHx8fHwxNzYzOTQ2NjY5fDA&ixlib=rb-4.1.0&q=80&w=1080",

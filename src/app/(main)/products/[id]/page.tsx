@@ -14,7 +14,7 @@ import { ShoppingCart, Minus, Plus, ChevronLeft, ChevronRight } from 'lucide-rea
 import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import type { Product } from '@/lib/definitions';
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import { cn } from '@/lib/utils';
@@ -41,17 +41,12 @@ export default function ProductDetailPage() {
       return
     }
  
-    setCurrent(api.selectedScrollSnap())
+    setCurrent(api.selectedScrollSnap() + 1)
  
-    const handleSelect = () => {
-      setCurrent(api.selectedScrollSnap())
-    }
-
-    api.on("select", handleSelect)
+    api.on("select", () => {
+      setCurrent(api.selectedScrollSnap() + 1)
+    })
     
-    return () => {
-      api.off("select", handleSelect)
-    }
   }, [api])
 
 
@@ -118,16 +113,27 @@ export default function ProductDetailPage() {
                 </CarouselItem>
               ))}
             </CarouselContent>
-            <CarouselPrevious className="absolute left-4 top-1/2 -translate-y-1/2" />
-            <CarouselNext className="absolute right-4 top-1/2 -translate-y-1/2" />
+            {product.imageUrls && product.imageUrls.length > 1 && (
+              <>
+                <CarouselPrevious className="absolute left-4 top-1/2 -translate-y-1/2" />
+                <CarouselNext className="absolute right-4 top-1/2 -translate-y-1/2" />
+              </>
+            )}
           </Carousel>
            <div className="py-2 text-center text-sm text-muted-foreground">
-              {product.imageUrls.length > 1 && (
-                <div className="flex justify-center gap-2 mt-4">
-                  {product.imageUrls.map((_, i) => (
-                    <button key={i} onClick={() => api.scrollTo(i)} className={cn("h-2 w-2 rounded-full", current === i ? "bg-primary" : "bg-muted")}></button>
-                  ))}
-                </div>
+              {product.imageUrls && product.imageUrls.length > 1 && (
+                 <div className="flex justify-center items-center gap-2 mt-4">
+                    {product.imageUrls.map((_, i) => (
+                      <button 
+                        key={i} 
+                        onClick={() => api.scrollTo(i)} 
+                        className={cn(
+                          "h-2 w-2 rounded-full transition-all", 
+                          current - 1 === i ? "w-4 bg-primary" : "bg-muted"
+                        )}
+                      ></button>
+                    ))}
+                  </div>
               )}
             </div>
         </div>
@@ -184,4 +190,3 @@ export default function ProductDetailPage() {
     </div>
   );
 }
-    
