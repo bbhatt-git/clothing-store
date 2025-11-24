@@ -19,11 +19,11 @@ function Header() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="flex h-16 items-center justify-between px-4">
-        <Link href="/" className="flex items-center gap-2">
-          <span className="font-black text-2xl tracking-tighter">Clothing Store</span>
+      <div className="flex h-16 items-center px-4">
+        <Link href="/" className="flex items-center gap-2 font-black text-2xl tracking-tighter">
+          Clothing Store
         </Link>
-        <nav className="flex items-center gap-2">
+        <nav className="ml-auto flex items-center gap-2">
           <Button variant="ghost" size="icon" asChild>
             <Link href="/cart">
               <ShoppingCart className="h-5 w-5" />
@@ -81,8 +81,8 @@ function Footer() {
             <ul className="space-y-2">
               <li><Link href="/" className="text-muted-foreground hover:text-primary">Home</Link></li>
               <li><Link href="#" className="text-muted-foreground hover:text-primary">About Us</Link></li>
-              <li><Link href="#" className="text-muted-foreground hover:text-primary">Shop</Link></li>
-              <li><Link href="#" className="text-muted-foreground hover:text-primary">Contact</Link></li>
+              <li><Link href="/" className="text-muted-foreground hover:text-primary">Shop</Link></li>
+              <li><Link href="/contact" className="text-muted-foreground hover:text-primary">Contact</Link></li>
             </ul>
           </div>
           <div className="space-y-4">
