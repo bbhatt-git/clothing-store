@@ -95,7 +95,7 @@ export default function ProductsPage() {
               <TableRow key={product.id}>
                 <TableCell className="hidden sm:table-cell">
                   <Image
-                    alt={product.name}
+                    alt={product.name || "Product image"}
                     className="aspect-square rounded-md object-cover"
                     height="64"
                     src={product.imageUrl}
