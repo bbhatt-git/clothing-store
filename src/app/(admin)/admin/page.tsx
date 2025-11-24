@@ -1,6 +1,6 @@
 'use client';
 import Link from "next/link";
-import { ArrowUpRight, DollarSign, CreditCard, Activity, Users } from "lucide-react";
+import { ArrowUpRight, DollarSign, CreditCard, Activity, Users, PlusCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -47,6 +47,15 @@ export default function Dashboard() {
   
   return (
     <>
+      <div className="flex items-center justify-between mb-4">
+          <h1 className="text-lg font-semibold md:text-2xl">Dashboard</h1>
+          <Button asChild size="sm" className="gap-1">
+            <Link href="/admin/products/new">
+              <PlusCircle className="h-3.5 w-3.5" />
+              <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Add Product</span>
+            </Link>
+          </Button>
+        </div>
       <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
