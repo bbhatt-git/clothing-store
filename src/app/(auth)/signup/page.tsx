@@ -27,6 +27,9 @@ export default function SignupPage() {
 
   useEffect(() => {
     if (!isUserLoading && user) {
+        // Log the user's UID to the console
+        console.log("New User UID:", user.uid);
+
         // Create user profile in Firestore
         const [firstName, ...lastNameParts] = fullName.split(' ');
         const userProfile = {
@@ -38,10 +41,16 @@ export default function SignupPage() {
         };
         const userDocRef = doc(firestore, 'users', user.uid);
         setDocumentNonBlocking(userDocRef, userProfile, { merge: true });
+        
+        toast({
+          title: "Account Created!",
+          description: "To make this user an admin, copy the UID from the console and add it to the 'roles_admin' collection in your Firestore database.",
+          duration: 9000,
+        });
 
         router.push('/');
     }
-  }, [user, isUserLoading, router, fullName, firestore]);
+  }, [user, isUserLoading, router, fullName, firestore, toast]);
 
   const handleSignup = (e: React.FormEvent) => {
     e.preventDefault();
