@@ -5,11 +5,6 @@ import { initializeFirebase } from "@/firebase/server";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 
-export const metadata = {
-  title: 'Clothing Website',
-  description: 'The best clothing in town.',
-};
-
 async function getProducts(): Promise<Product[]> {
   const { firestore } = initializeFirebase();
   if (!firestore) {
