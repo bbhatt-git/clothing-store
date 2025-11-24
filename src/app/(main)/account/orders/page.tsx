@@ -1,7 +1,7 @@
 'use client';
 import Link from "next/link";
 import { useUser, useCollection, useFirestore, useMemoFirebase } from "@/firebase";
-import { collection } from "firebase/firestore";
+import { collection, query, orderBy } from "firebase/firestore";
 import type { Order } from "@/lib/definitions";
 import { Button } from "@/components/ui/button";
 import { Card, CardFooter, CardHeader } from "@/components/ui/card";
@@ -9,16 +9,17 @@ import { Badge } from "@/components/ui/badge";
 import { ArrowRight } from "lucide-react";
 
 export default function OrderHistoryPage() {
-  const { user } = useUser();
+  const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
 
-  const userOrdersQuery = useMemoFirebase(() => 
-    (user && firestore) ? collection(firestore, `users/${user.uid}/orders`) : null,
-    [user, firestore]
-  );
+  const userOrdersQuery = useMemoFirebase(() => {
+    if (!user || !firestore) return null;
+    return query(collection(firestore, `users/${user.uid}/orders`), orderBy("orderDate", "desc"));
+  }, [user, firestore]);
+
   const { data: userOrders, isLoading } = useCollection<Order>(userOrdersQuery);
 
-  if (isLoading) {
+  if (isLoading || isUserLoading) {
     return <div className="container mx-auto px-4 py-12 text-center">Loading your orders...</div>;
   }
 
@@ -58,7 +59,13 @@ export default function OrderHistoryPage() {
           ))}
         </div>
       ) : (
-        <p>You have not placed any orders yet.</p>
+        <div className="text-center py-16">
+            <h2 className="text-2xl font-semibold mb-2">No Orders Found</h2>
+            <p className="text-muted-foreground mb-4">It looks like you haven't placed any orders yet.</p>
+            <Button asChild>
+                <Link href="/">Continue Shopping</Link>
+            </Button>
+        </div>
       )}
     </div>
   );
