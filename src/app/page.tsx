@@ -1,9 +1,9 @@
 import { collection, getDocs } from "firebase/firestore";
-import { ProductGrid } from "@/app/product-grid";
 import type { Product } from "@/lib/definitions";
 import { initializeFirebase } from "@/firebase/server";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { ProductTabs } from "@/components/product-tabs";
 
 async function getProducts(): Promise<Product[]> {
   const { firestore } = initializeFirebase();
@@ -44,7 +44,7 @@ export default async function HomePage() {
           </Button>
         </div>
       ) : (
-        <ProductGrid products={products} />
+        <ProductTabs products={products} />
       )}
     </div>
   );
