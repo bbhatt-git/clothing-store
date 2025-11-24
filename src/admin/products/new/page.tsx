@@ -117,6 +117,21 @@ export default function NewProductPage() {
                     />
                   </div>
                   <div className="grid gap-3">
+                    <Label htmlFor="category">Category</Label>
+                    <Select value={category} onValueChange={setCategory}>
+                        <SelectTrigger>
+                        <SelectValue placeholder="Select category" />
+                        </SelectTrigger>
+                        <SelectContent>
+                        {productCategories.map((cat) => (
+                            <SelectItem key={cat} value={cat}>
+                            {cat}
+                            </SelectItem>
+                        ))}
+                        </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="grid gap-3">
                     <Label htmlFor="description">Description</Label>
                     <Textarea
                       id="description"
@@ -167,10 +182,10 @@ export default function NewProductPage() {
             </Card>
             <Card>
                 <CardHeader>
-                    <CardTitle>Stock, Price & Category</CardTitle>
+                    <CardTitle>Stock & Price</CardTitle>
                 </CardHeader>
                 <CardContent>
-                    <div className="grid gap-6 sm:grid-cols-3">
+                    <div className="grid gap-6 sm:grid-cols-2">
                          <div className="grid gap-3">
                             <Label htmlFor="stock">Stock</Label>
                             <Input id="stock" type="number" placeholder="100" value={stock} onChange={e => setStock(Number(e.target.value))}/>
@@ -178,21 +193,6 @@ export default function NewProductPage() {
                          <div className="grid gap-3">
                             <Label htmlFor="price">Price</Label>
                             <Input id="price" type="number" placeholder="24.99" value={price} onChange={e => setPrice(Number(e.target.value))}/>
-                        </div>
-                        <div className="grid gap-3">
-                            <Label htmlFor="category">Category</Label>
-                            <Select value={category} onValueChange={setCategory}>
-                                <SelectTrigger>
-                                <SelectValue placeholder="Select category" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                {productCategories.map((cat) => (
-                                    <SelectItem key={cat} value={cat}>
-                                    {cat}
-                                    </SelectItem>
-                                ))}
-                                </SelectContent>
-                            </Select>
                         </div>
                     </div>
                 </CardContent>
