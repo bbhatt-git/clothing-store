@@ -10,7 +10,7 @@ import {
 } from '@/firebase';
 import { doc, DocumentReference, collection } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
-import { ShoppingCart, Minus, Plus, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ShoppingCart, Minus, Plus } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import type { Product } from '@/lib/definitions';
@@ -141,7 +141,7 @@ export default function ProductDetailPage() {
         <div className="flex flex-col h-full">
           <div className="flex-grow">
             <h1 className="text-3xl lg:text-4xl font-bold font-headline mb-2">{product.name}</h1>
-            <p className="text-3xl font-bold text-primary mb-4">${product.price.toFixed(2)}</p>
+            <p className="text-3xl font-bold text-primary">${product.price.toFixed(2)}</p>
             <p className="text-muted-foreground text-lg leading-relaxed">{product.description}</p>
           </div>
 

@@ -180,13 +180,13 @@ export default function NewProductPage() {
           <div className="grid auto-rows-max items-start gap-4 lg:gap-8">
             <Card>
               <CardHeader>
-                <CardTitle>Status</CardTitle>
+                <CardTitle>Actions</CardTitle>
               </CardHeader>
               <CardContent>
-                 <Button size="sm" variant="secondary" onClick={() => router.push('/admin/products')}>
+                 <Button size="sm" variant="outline" className="w-full" onClick={() => router.push('/admin/products')}>
                     Discard
                   </Button>
-                  <Button size="sm" className="ml-2" onClick={handlePublish}>Publish Product</Button>
+                  <Button size="sm" className="w-full mt-2" onClick={handlePublish}>Publish Product</Button>
               </CardContent>
             </Card>
           </div>
