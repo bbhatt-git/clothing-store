@@ -1,19 +1,28 @@
 'use client';
-import { notFound, useParams } from "next/navigation";
-import Image from "next/image";
-import { useDoc, useFirestore, useMemoFirebase } from "@/firebase";
-import { doc, DocumentReference } from "firebase/firestore";
-import { Button } from "@/components/ui/button";
-import { ShoppingCart, Minus, Plus } from "lucide-react";
+import { notFound, useParams } from 'next/navigation';
+import Image from 'next/image';
 import {
-  Card,
-} from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
-import type { Product } from "@/lib/definitions";
+  useDoc,
+  useFirestore,
+  useMemoFirebase,
+  useUser,
+  setDocumentNonBlocking,
+} from '@/firebase';
+import { doc, DocumentReference, collection } from 'firebase/firestore';
+import { Button } from '@/components/ui/button';
+import { ShoppingCart, Minus, Plus } from 'lucide-react';
+import { Card } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
+import type { Product } from '@/lib/definitions';
+import { useState } from 'react';
+import { useToast } from '@/hooks/use-toast';
 
 export default function ProductDetailPage() {
   const { id: productId } = useParams();
   const firestore = useFirestore();
+  const { user } = useUser();
+  const { toast } = useToast();
+  const [quantity, setQuantity] = useState(1);
 
   const productRef = useMemoFirebase(() => {
     if (!firestore || !productId) return null;
@@ -21,6 +30,36 @@ export default function ProductDetailPage() {
   }, [firestore, productId]);
 
   const { data: product, isLoading } = useDoc<Product>(productRef);
+
+  const handleAddToCart = () => {
+    if (!user || !firestore || !product) {
+      toast({
+        variant: 'destructive',
+        title: 'Please log in',
+        description: 'You need to be logged in to add items to your cart.',
+      });
+      return;
+    }
+
+    const cartCollectionRef = collection(firestore, `users/${user.uid}/cart`);
+    const cartItemRef = doc(cartCollectionRef, product.id); // Use product ID as doc ID
+
+    const cartItem = {
+      id: product.id, // Store product id as cart item id
+      product: product,
+      quantity: quantity,
+    };
+
+    setDocumentNonBlocking(cartItemRef, cartItem, { merge: true });
+
+    toast({
+      title: 'Added to Cart',
+      description: `${product.name} has been added to your cart.`,
+    });
+  };
+
+  const incrementQuantity = () => setQuantity(q => q + 1);
+  const decrementQuantity = () => setQuantity(q => (q > 1 ? q - 1 : 1));
 
   if (isLoading) {
     return <div className="container mx-auto px-4 py-12 text-center">Loading...</div>;
@@ -45,33 +84,53 @@ export default function ProductDetailPage() {
             />
           </div>
         </Card>
-        
+
         <div className="flex flex-col h-full">
           <div className="flex-grow">
             <h1 className="text-3xl lg:text-4xl font-bold font-headline mb-2">{product.name}</h1>
             <p className="text-3xl font-bold text-primary mb-4">${product.price.toFixed(2)}</p>
             <p className="text-muted-foreground text-lg leading-relaxed">{product.description}</p>
           </div>
-          
+
           <Separator className="my-8" />
 
           <div className="flex flex-col gap-4">
-             <div className="flex items-center gap-4">
-                <p className="font-medium">Quantity:</p>
-                <div className="flex items-center border rounded-md">
-                    <Button variant="ghost" size="icon" className="h-10 w-10">
-                        <Minus className="h-4 w-4" />
-                    </Button>
-                    <span className="w-10 text-center font-medium">1</span>
-                    <Button variant="ghost" size="icon" className="h-10 w-10">
-                        <Plus className="h-4 w-4" />
-                    </Button>
-                </div>
+            <div className="flex items-center gap-4">
+              <p className="font-medium">Quantity:</p>
+              <div className="flex items-center border rounded-md">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-10 w-10"
+                  onClick={decrementQuantity}
+                >
+                  <Minus className="h-4 w-4" />
+                </Button>
+                <span className="w-10 text-center font-medium">{quantity}</span>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-10 w-10"
+                  onClick={incrementQuantity}
+                >
+                  <Plus className="h-4 w-4" />
+                </Button>
+              </div>
             </div>
-            <Button size="lg" className="w-full transition-transform active:scale-95">
-              <ShoppingCart className="mr-2 h-5 w-5" /> Add to Cart
+            <Button
+              size="lg"
+              className="w-full transition-transform active:scale-95"
+              onClick={handleAddToCart}
+              disabled={product.stockQuantity === 0}
+            >
+              <ShoppingCart className="mr-2 h-5 w-5" />
+              {product.stockQuantity > 0 ? 'Add to Cart' : 'Out of Stock'}
             </Button>
-            <p className="text-sm text-center text-muted-foreground">{product.stockQuantity > 0 ? `In Stock: ${product.stockQuantity} items` : 'Out of Stock'}</p>
+            <p className="text-sm text-center text-muted-foreground">
+              {product.stockQuantity > 0
+                ? `In Stock: ${product.stockQuantity} items`
+                : 'Out of Stock'}
+            </p>
           </div>
         </div>
       </div>

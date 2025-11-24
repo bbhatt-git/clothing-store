@@ -9,6 +9,7 @@ export type Product = {
 };
 
 export type CartItem = {
+  id: string; // The cart item's own ID
   product: Product;
   quantity: number;
 };
