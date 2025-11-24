@@ -13,6 +13,11 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
 
 export function ProductCard({ product }: { product: Product }) {
+  // Gracefully handle cases where product or price might be missing.
+  if (!product) {
+    return null;
+  }
+
   return (
     <Card className="flex flex-col h-full overflow-hidden transition-all duration-300 hover:shadow-xl">
       <CardHeader className="p-0">
@@ -20,7 +25,7 @@ export function ProductCard({ product }: { product: Product }) {
           <div className="aspect-[3/4] relative">
             <Image
               src={product.imageUrl}
-              alt={product.name}
+              alt={product.name || 'Product Image'}
               fill
               className="object-cover"
               data-ai-hint="product image"
@@ -32,9 +37,11 @@ export function ProductCard({ product }: { product: Product }) {
         <CardTitle className="text-lg font-headline">
           <Link href={`/products/${product.id}`}>{product.name}</Link>
         </CardTitle>
-        <CardDescription className="mt-2 text-base font-bold text-primary">
-          ${product.price.toFixed(2)}
-        </CardDescription>
+        {typeof product.price === 'number' && (
+          <CardDescription className="mt-2 text-base font-bold text-primary">
+            ${product.price.toFixed(2)}
+          </CardDescription>
+        )}
       </CardContent>
       <CardFooter className="p-4 pt-0">
         <Button asChild className="w-full" variant="secondary">
