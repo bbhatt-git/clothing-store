@@ -8,7 +8,7 @@ import {
   useUser,
 } from '@/firebase';
 import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates'
-import { doc, DocumentReference, collection } from 'firebase/firestore';
+import { doc, DocumentReference, collection, getDoc } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { ShoppingCart, Minus, Plus } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
@@ -18,6 +18,52 @@ import React, { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import { cn } from '@/lib/utils';
+import type { Metadata } from 'next';
+import { initializeFirebase } from '@/firebase/server';
+
+type Props = {
+  params: { id: string };
+};
+
+async function getProduct(id: string): Promise<Product | null> {
+  const { firestore } = initializeFirebase();
+  if (!firestore) return null;
+  const productRef = doc(firestore, 'products', id);
+  const productSnap = await getDoc(productRef);
+  if (productSnap.exists()) {
+    return { id: productSnap.id, ...productSnap.data() } as Product;
+  }
+  return null;
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const product = await getProduct(params.id);
+
+  if (!product) {
+    return {
+      title: 'Product Not Found',
+    };
+  }
+  
+  const imageUrl = product.imageUrls?.[0];
+
+  return {
+    title: `${product.name} - Clothing Store`,
+    description: product.description,
+    openGraph: {
+      title: `${product.name} - Clothing Store`,
+      description: product.description,
+      images: imageUrl ? [
+        {
+          url: imageUrl,
+          width: 800,
+          height: 600,
+          alt: product.name,
+        },
+      ] : [],
+    },
+  };
+}
 
 
 export default function ProductDetailPage() {
@@ -89,9 +135,9 @@ export default function ProductDetailPage() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-12">
+    <article className="container mx-auto px-4 py-12">
       <div className="grid md:grid-cols-2 gap-12 items-start">
-        <div>
+        <section>
           <Carousel setApi={setApi} className="w-full">
             <CarouselContent>
               {product.imageUrls?.map((url, index) => (
@@ -136,9 +182,9 @@ export default function ProductDetailPage() {
                   </div>
               )}
             </div>
-        </div>
+        </section>
 
-        <div className="flex flex-col h-full">
+        <section className="flex flex-col h-full">
           <div className="flex-grow">
             <h1 className="text-3xl lg:text-4xl font-bold font-headline mb-2">{product.name}</h1>
             <p className="text-3xl font-bold text-primary">${product.price.toFixed(2)}</p>
@@ -185,8 +231,8 @@ export default function ProductDetailPage() {
                 : 'Out of Stock'}
             </p>
           </div>
-        </div>
+        </section>
       </div>
-    </div>
+    </article>
   );
 }

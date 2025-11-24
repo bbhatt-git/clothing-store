@@ -44,18 +44,18 @@ export default async function HomePage() {
       </section>
 
       {products.length === 0 ? (
-        <div className="text-center py-16">
+        <section className="text-center py-16">
           <h2 className="text-2xl font-semibold mb-2">No Products Yet</h2>
           <p className="text-muted-foreground mb-4">Check back soon or visit the admin dashboard to add new products.</p>
           <Button asChild>
             <Link href="/admin">Go to Admin</Link>
           </Button>
-        </div>
+        </section>
       ) : (
-        <>
-        <h2 className="text-3xl font-bold text-center mb-8 font-headline">Featured Products</h2>
-        <ProductTabs products={products} />
-        </>
+        <section>
+          <h2 className="text-3xl font-bold text-center mb-8 font-headline">Featured Products</h2>
+          <ProductTabs products={products} />
+        </section>
       )}
     </div>
   );
