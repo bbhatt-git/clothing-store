@@ -30,7 +30,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 
 export default function CartPage() {
-  const { user } = useUser();
+  const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
 
@@ -64,7 +64,7 @@ export default function CartPage() {
     }
   };
 
-  if (isLoading) {
+  if (isLoading || isUserLoading) {
     return <div className="container mx-auto px-4 py-12 text-center">Loading your cart...</div>;
   }
 
