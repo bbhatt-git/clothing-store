@@ -1,27 +1,43 @@
-import { notFound } from "next/navigation";
+'use client';
+import { notFound, useParams } from "next/navigation";
 import Image from "next/image";
-import { findOrderById } from "@/lib/data";
+import { useUser, useDoc, useFirestore, useMemoFirebase } from "@/firebase";
+import { doc, DocumentReference } from "firebase/firestore";
+import type { Order } from "@/lib/definitions";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Progress } from "@/components/ui/progress";
 
-const statusSteps: { [key in 'Pending' | 'Processing' | 'Shipped' | 'Delivered']: number } = {
+const statusSteps: { [key in 'Pending' | 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled']: number } = {
     'Pending': 25,
     'Processing': 50,
     'Shipped': 75,
     'Delivered': 100,
+    'Cancelled': 0,
 };
 
 export default function OrderDetailPage({ params }: { params: { id: string } }) {
-  const order = findOrderById(params.id);
+  const { user } = useUser();
+  const firestore = useFirestore();
 
+  const orderRef = useMemoFirebase(() => {
+    if (!user || !firestore || !params.id) return null;
+    return doc(firestore, `users/${user.uid}/orders`, params.id) as DocumentReference<Order>;
+  }, [user, firestore, params.id]);
+
+  const { data: order, isLoading } = useDoc<Order>(orderRef);
+
+  if (isLoading) {
+    return <div className="container mx-auto px-4 py-12 text-center">Loading order details...</div>;
+  }
+  
   if (!order) {
-    notFound();
+    return notFound();
   }
 
-  const progressValue = statusSteps[order.status as keyof typeof statusSteps] || 0;
+  const progressValue = statusSteps[order.status] || 0;
 
   return (
     <div className="container mx-auto px-4 py-12">
@@ -68,7 +84,7 @@ export default function OrderDetailPage({ params }: { params: { id: string } }) 
                     <TableRow key={index}>
                       <TableCell>
                         <div className="flex items-center gap-4">
-                           <Image src={item.product.image.imageUrl} alt={item.product.name} width={64} height={80} className="rounded-md object-cover" data-ai-hint={item.product.image.imageHint} />
+                           <Image src={item.product.imageUrl} alt={item.product.name} width={64} height={80} className="rounded-md object-cover" data-ai-hint="product image" />
                            <span>{item.product.name}</span>
                         </div>
                       </TableCell>
@@ -94,7 +110,7 @@ export default function OrderDetailPage({ params }: { params: { id: string } }) 
               <Separator />
               <div className="flex justify-between font-medium">
                 <span>Total</span>
-                <span>${order.total.toFixed(2)}</span>
+                <span>${order.totalAmount.toFixed(2)}</span>
               </div>
             </CardContent>
           </Card>

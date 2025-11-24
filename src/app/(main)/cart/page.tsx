@@ -1,29 +1,49 @@
+'use client';
 import Image from "next/image";
 import Link from "next/link";
-import { products } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Separator } from "@/components/ui/separator";
 import { Trash2, ArrowRight } from "lucide-react";
-
-// Mock cart data
-const cartItems = [
-  { product: products[0], quantity: 1 },
-  { product: products[2], quantity: 1 },
-];
-
-const subtotal = cartItems.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
-const shipping = 5.00;
-const total = subtotal + shipping;
+import { useUser, useCollection, useFirestore, useMemoFirebase } from "@/firebase";
+import { collection, doc } from "firebase/firestore";
+import type { CartItem } from "@/lib/definitions";
+import { deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 
 export default function CartPage() {
+  const { user } = useUser();
+  const firestore = useFirestore();
+
+  // Note: In a real app, cart would likely be a subcollection on the user.
+  // For this example, we'll assume a top-level 'cart' collection keyed by user ID.
+  const cartItemsRef = useMemoFirebase(() => 
+    (user && firestore) ? collection(firestore, `users/${user.uid}/cart`) : null,
+    [user, firestore]
+  );
+  const { data: cartItems, isLoading } = useCollection<CartItem>(cartItemsRef);
+
+  const subtotal = cartItems?.reduce((acc, item) => acc + item.product.price * item.quantity, 0) || 0;
+  const shipping = subtotal > 0 ? 5.00 : 0;
+  const total = subtotal + shipping;
+
+  const handleRemoveItem = (itemId: string) => {
+    if (user && firestore) {
+      const itemDocRef = doc(firestore, `users/${user.uid}/cart`, itemId);
+      deleteDocumentNonBlocking(itemDocRef);
+    }
+  };
+
+  if (isLoading) {
+    return <div className="container mx-auto px-4 py-12 text-center">Loading your cart...</div>;
+  }
+
   return (
     <div className="container mx-auto px-4 py-12">
       <h1 className="text-3xl font-bold font-headline mb-8 text-center">Your Shopping Cart</h1>
       
-      {cartItems.length === 0 ? (
+      {!cartItems || cartItems.length === 0 ? (
         <div className="text-center">
             <p className="text-lg text-muted-foreground mb-4">Your cart is empty.</p>
             <Button asChild>
@@ -51,11 +71,11 @@ export default function CartPage() {
                           <div className="flex items-center gap-4">
                             <div className="relative w-16 h-20 rounded-md overflow-hidden">
                               <Image 
-                                src={item.product.image.imageUrl} 
+                                src={item.product.imageUrl} 
                                 alt={item.product.name} 
                                 fill 
                                 className="object-cover"
-                                data-ai-hint={item.product.image.imageHint}
+                                data-ai-hint="product image"
                               />
                             </div>
                             <div>
@@ -65,11 +85,11 @@ export default function CartPage() {
                           </div>
                         </TableCell>
                         <TableCell>
-                          <Input type="number" value={item.quantity} className="w-20" min="1" />
+                          <Input type="number" defaultValue={item.quantity} className="w-20" min="1" />
                         </TableCell>
                         <TableCell className="font-medium">${(item.product.price * item.quantity).toFixed(2)}</TableCell>
                         <TableCell>
-                          <Button variant="ghost" size="icon">
+                          <Button variant="ghost" size="icon" onClick={() => handleRemoveItem(item.id)}>
                             <Trash2 className="h-4 w-4" />
                           </Button>
                         </TableCell>

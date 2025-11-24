@@ -1,17 +1,31 @@
+'use client';
 import Link from "next/link";
-import { orders } from "@/lib/data";
+import { useUser, useCollection, useFirestore, useMemoFirebase } from "@/firebase";
+import { collection } from "firebase/firestore";
+import type { Order } from "@/lib/definitions";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardFooter, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ArrowRight } from "lucide-react";
 
 export default function OrderHistoryPage() {
-  const userOrders = orders.filter(o => o.customerEmail === 'john.doe@example.com'); // Mocking user
+  const { user } = useUser();
+  const firestore = useFirestore();
+
+  const userOrdersQuery = useMemoFirebase(() => 
+    (user && firestore) ? collection(firestore, `users/${user.uid}/orders`) : null,
+    [user, firestore]
+  );
+  const { data: userOrders, isLoading } = useCollection<Order>(userOrdersQuery);
+
+  if (isLoading) {
+    return <div className="container mx-auto px-4 py-12 text-center">Loading your orders...</div>;
+  }
 
   return (
     <div className="container mx-auto px-4 py-12">
       <h1 className="text-3xl font-bold font-headline mb-8">My Orders</h1>
-      {userOrders.length > 0 ? (
+      {userOrders && userOrders.length > 0 ? (
         <div className="space-y-6">
           {userOrders.map((order) => (
             <Card key={order.id}>
@@ -26,7 +40,7 @@ export default function OrderHistoryPage() {
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Total</p>
-                  <p className="font-medium">${order.total.toFixed(2)}</p>
+                  <p className="font-medium">${order.totalAmount.toFixed(2)}</p>
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Status</p>
