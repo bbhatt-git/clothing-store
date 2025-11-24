@@ -20,7 +20,7 @@ function Header() {
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="flex h-16 items-center px-4">
-        <Link href="/" className="flex items-center gap-2 font-black text-2xl tracking-tighter">
+        <Link href="/" className="flex items-center gap-2 mr-auto font-black text-2xl tracking-tighter">
           Clothing Store
         </Link>
         <nav className="ml-auto flex items-center gap-2">
@@ -80,8 +80,8 @@ function Footer() {
             <h4 className="font-semibold text-lg">Quick Links</h4>
             <ul className="space-y-2">
               <li><Link href="/" className="text-muted-foreground hover:text-primary">Home</Link></li>
-              <li><Link href="#" className="text-muted-foreground hover:text-primary">About Us</Link></li>
-              <li><Link href="/" className="text-muted-foreground hover:text-primary">Shop</Link></li>
+              <li><Link href="/about" className="text-muted-foreground hover:text-primary">About Us</Link></li>
+              <li><Link href="/shop" className="text-muted-foreground hover:text-primary">Shop</Link></li>
               <li><Link href="/contact" className="text-muted-foreground hover:text-primary">Contact</Link></li>
             </ul>
           </div>
