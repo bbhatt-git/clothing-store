@@ -3,7 +3,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 import { FirebaseClientProvider } from '@/firebase';
 import Link from "next/link";
-import { ShoppingCart, User, LogOut, LogIn, Github, Linkedin, Twitter, Mail, MapPin, ArrowUpCircle } from "lucide-react";
+import { ShoppingCart, User, LogOut, ArrowUpCircle, Github, Linkedin, Twitter, Mail, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth, useUser } from "@/firebase";
 
@@ -20,42 +20,40 @@ function Header() {
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-16 items-center">
-        <Link href="/" className="mr-6 flex items-center space-x-2">
-          <span className="font-bold inline-block">Clothing Store</span>
+        <Link href="/" className="mr-auto flex items-center">
+          <span className="font-extrabold text-xl inline-block">Clothing Store</span>
         </Link>
-        <div className="flex flex-1 items-center justify-end space-x-2">
-          <nav className="flex items-center space-x-2">
-            <Button variant="ghost" size="icon" asChild>
-              <Link href="/cart">
-                <ShoppingCart className="h-5 w-5" />
-                <span className="sr-only">Shopping Cart</span>
-              </Link>
-            </Button>
-            {!isUserLoading && user ? (
-              <>
-                <Button variant="ghost" size="icon" asChild>
-                  <Link href="/account/orders">
-                    <User className="h-5 w-5" />
-                    <span className="sr-only">Account</span>
-                  </Link>
-                </Button>
-                <Button variant="ghost" size="icon" onClick={handleLogout}>
-                   <LogOut className="h-5 w-5" />
-                   <span className="sr-only">Logout</span>
-                </Button>
-              </>
-            ) : (
-               <>
-                <Button variant="ghost" asChild>
-                  <Link href="/login">Login</Link>
-                </Button>
-                 <Button asChild>
-                   <Link href="/signup">Sign Up</Link>
-                </Button>
-               </>
-            )}
-          </nav>
-        </div>
+        <nav className="flex items-center gap-2">
+          <Button variant="ghost" size="icon" asChild>
+            <Link href="/cart">
+              <ShoppingCart className="h-5 w-5" />
+              <span className="sr-only">Shopping Cart</span>
+            </Link>
+          </Button>
+          {!isUserLoading && user ? (
+            <>
+              <Button variant="ghost" size="icon" asChild>
+                <Link href="/account/orders">
+                  <User className="h-5 w-5" />
+                  <span className="sr-only">Account</span>
+                </Link>
+              </Button>
+              <Button variant="ghost" size="icon" onClick={handleLogout}>
+                 <LogOut className="h-5 w-5" />
+                 <span className="sr-only">Logout</span>
+              </Button>
+            </>
+          ) : (
+             <>
+              <Button variant="ghost" asChild>
+                <Link href="/login">Login</Link>
+              </Button>
+               <Button asChild>
+                 <Link href="/signup">Sign Up</Link>
+              </Button>
+             </>
+          )}
+        </nav>
       </div>
     </header>
   );
