@@ -14,7 +14,6 @@ import { doc, getDoc } from 'firebase/firestore';
 
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
-import { Logo } from '@/components/icons';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
@@ -121,8 +120,7 @@ export default function AdminLayout({
         <div className="flex h-full max-h-screen flex-col gap-2">
           <div className="flex h-16 items-center border-b px-4 lg:px-6">
             <Link href="/" className="flex items-center gap-2 font-semibold">
-              <Logo className="h-6 w-6 text-primary" />
-              <span className="">clothing store Admin</span>
+              <span className="">Clothing Store Admin</span>
             </Link>
           </div>
           <div className="flex-1">
@@ -152,8 +150,7 @@ export default function AdminLayout({
                   href="/"
                   className="flex items-center gap-2 text-lg font-semibold mb-4"
                 >
-                  <Logo className="h-6 w-6 text-primary" />
-                  <span className="">clothing store Admin</span>
+                  <span className="">Clothing Store Admin</span>
                 </Link>
                 <AdminNav />
               </nav>

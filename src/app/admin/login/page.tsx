@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Logo } from "@/components/icons";
 import { useAuth, useUser, useFirestore } from "@/firebase";
 import { initiateEmailSignIn } from "@/firebase/non-blocking-login";
 import { doc, getDoc } from "firebase/firestore";
@@ -60,8 +59,8 @@ export default function AdminLoginPage() {
     <div className="flex items-center justify-center min-h-screen bg-secondary">
       <Card className="mx-auto max-w-sm w-full">
         <CardHeader className="text-center">
-          <Link href="/" className="inline-block mb-4">
-            <Logo className="h-8 w-8 mx-auto text-primary" />
+          <Link href="/" className="inline-block mb-4 font-bold text-xl">
+            Clothing Store
           </Link>
           <CardTitle className="text-2xl font-headline">Admin Access</CardTitle>
           <CardDescription>Enter your credentials to access the dashboard</CardDescription>

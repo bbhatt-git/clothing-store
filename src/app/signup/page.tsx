@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Logo } from "@/components/icons";
 import React, { useEffect, useState } from "react";
 import { useAuth, useUser, useFirestore } from "@/firebase";
 import { initiateEmailSignUp } from "@/firebase/non-blocking-login";
@@ -67,8 +66,8 @@ export default function SignupPage() {
     <div className="flex items-center justify-center min-h-screen bg-secondary">
       <Card className="mx-auto max-w-sm w-full">
         <CardHeader className="text-center">
-          <Link href="/" className="inline-block mb-4">
-            <Logo className="h-8 w-8 mx-auto text-primary" />
+          <Link href="/" className="inline-block mb-4 font-bold text-xl">
+            Clothing Store
           </Link>
           <CardTitle className="text-2xl font-headline">Create an Account</CardTitle>
           <CardDescription>Enter your information to create an account</CardDescription>
