@@ -23,7 +23,7 @@ function Header() {
       <div className="container flex h-16 items-center">
         <Link href="/" className="mr-6 flex items-center space-x-2">
           <Logo className="h-6 w-6 text-primary" />
-          <span className="font-bold inline-block">ACME Wear</span>
+          <span className="font-bold inline-block">clothing store</span>
         </Link>
         <div className="flex flex-1 items-center justify-end space-x-2">
           <nav className="flex items-center space-x-2">
@@ -75,7 +75,7 @@ function Footer() {
           <div className="space-y-4">
              <Link href="/" className="flex items-center space-x-2">
                 <Logo className="h-8 w-8 text-primary" />
-                <span className="font-extrabold text-xl inline-block">ACME Wear</span>
+                <span className="font-extrabold text-xl inline-block">clothing store</span>
             </Link>
             <p className="text-muted-foreground">
               Turning ideas into real-world solutions. Dedicated to building clean, accessible, and high-performance web applications.
@@ -104,7 +104,7 @@ function Footer() {
             <div className="space-y-2">
                <a href="mailto:hello@acmewear.com" className="flex items-center gap-2 text-muted-foreground hover:text-primary">
                 <Mail className="h-5 w-5" />
-                hello@acmewear.com
+                hello@clothingstore.com
               </a>
                <div className="flex items-center gap-2 text-muted-foreground">
                 <MapPin className="h-5 w-5" />
@@ -116,7 +116,7 @@ function Footer() {
       </div>
       <div className="border-t">
         <div className="container py-6 px-4 md:px-6 flex items-center justify-between">
-           <p className="text-sm text-muted-foreground">&copy; {new Date().getFullYear()} ACME Wear. All rights reserved.</p>
+           <p className="text-sm text-muted-foreground">&copy; {new Date().getFullYear()} clothing store. All rights reserved.</p>
            <div className="flex items-center gap-2">
               <Button variant="ghost" size="icon" asChild>
                 <a href="#" target="_blank" rel="noopener noreferrer"><Github className="h-5 w-5"/></a>
