@@ -2,14 +2,13 @@
 import Link from "next/link";
 import Image from "next/image";
 import { notFound, useParams, useRouter } from "next/navigation";
-import { ArrowLeft, Upload } from "lucide-react";
+import { ArrowLeft, PlusCircle, Trash2 } from "lucide-react";
 import { useDoc, useFirestore, useMemoFirebase } from "@/firebase";
-import { doc, updateDoc, DocumentReference } from "firebase/firestore";
+import { doc, DocumentReference } from "firebase/firestore";
 import React, { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -40,6 +39,8 @@ export default function EditProductPage() {
   const [description, setDescription] = useState('');
   const [stock, setStock] = useState(0);
   const [price, setPrice] = useState(0);
+  const [imageUrls, setImageUrls] = useState<string[]>([]);
+  const [newImageUrl, setNewImageUrl] = useState('');
 
   useEffect(() => {
     if (product) {
@@ -47,8 +48,20 @@ export default function EditProductPage() {
       setDescription(product.description);
       setStock(product.stockQuantity);
       setPrice(product.price);
+      setImageUrls(product.imageUrls || []);
     }
   }, [product]);
+
+  const handleAddImageUrl = () => {
+    if (newImageUrl && !imageUrls.includes(newImageUrl)) {
+      setImageUrls([...imageUrls, newImageUrl]);
+      setNewImageUrl('');
+    }
+  };
+
+  const handleRemoveImageUrl = (urlToRemove: string) => {
+    setImageUrls(imageUrls.filter(url => url !== urlToRemove));
+  };
 
   const handleSaveChanges = () => {
     if (productRef) {
@@ -57,6 +70,7 @@ export default function EditProductPage() {
         description,
         price,
         stockQuantity: stock,
+        imageUrls,
       };
       updateDocumentNonBlocking(productRef, updatedProduct);
       toast({ title: "Product Updated", description: `${name} has been updated.` });
@@ -120,6 +134,43 @@ export default function EditProductPage() {
             </Card>
             <Card>
                 <CardHeader>
+                    <CardTitle>Product Images</CardTitle>
+                     <CardDescription>Add or remove URLs for product images.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <div className="grid gap-4">
+                        <div className="flex items-center gap-2">
+                           <Input
+                                id="new-image-url"
+                                type="text"
+                                placeholder="https://example.com/image.jpg"
+                                value={newImageUrl}
+                                onChange={(e) => setNewImageUrl(e.target.value)}
+                            />
+                            <Button size="icon" onClick={handleAddImageUrl}>
+                                <PlusCircle className="h-4 w-4" />
+                            </Button>
+                        </div>
+                        <div className="grid grid-cols-3 gap-4">
+                        {imageUrls.map((url, index) => (
+                            <div key={index} className="relative group">
+                                <Image src={url} alt={`Product image ${index + 1}`} width={100} height={100} className="rounded-md object-cover w-full aspect-square" data-ai-hint="product image" />
+                                <Button
+                                    variant="destructive"
+                                    size="icon"
+                                    className="absolute top-1 right-1 h-6 w-6 opacity-0 group-hover:opacity-100"
+                                    onClick={() => handleRemoveImageUrl(url)}
+                                >
+                                    <Trash2 className="h-4 w-4" />
+                                </Button>
+                            </div>
+                        ))}
+                        </div>
+                    </div>
+                </CardContent>
+            </Card>
+            <Card>
+                <CardHeader>
                     <CardTitle>Stock & Price</CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -137,27 +188,6 @@ export default function EditProductPage() {
             </Card>
           </div>
           <div className="grid auto-rows-max items-start gap-4 lg:gap-8">
-            <Card className="overflow-hidden">
-              <CardHeader>
-                <CardTitle>Product Image</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid gap-2">
-                  <Image
-                    alt={product.name}
-                    className="aspect-square w-full rounded-md object-cover mb-4"
-                    height="300"
-                    src={product.imageUrl}
-                    width="300"
-                    data-ai-hint="product image"
-                  />
-                  <div className="grid w-full max-w-sm items-center gap-1.5">
-                    <Label htmlFor="picture">Change Picture</Label>
-                    <Input id="picture" type="file" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
              <Card>
               <CardHeader>
                 <CardTitle>Actions</CardTitle>
@@ -175,3 +205,5 @@ export default function EditProductPage() {
     </div>
   );
 }
+
+    

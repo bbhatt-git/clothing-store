@@ -22,10 +22,13 @@
           "type": "number",
           "description": "Price of the product."
         },
-        "imageUrl": {
-          "type": "string",
-          "description": "URL of the product image.",
-          "format": "uri"
+        "imageUrls": {
+          "type": "array",
+          "description": "URLs of the product images.",
+          "items": {
+            "type": "string",
+            "format": "uri"
+          }
         },
         "category": {
           "type": "string",
@@ -41,7 +44,7 @@
         "name",
         "description",
         "price",
-        "imageUrl",
+        "imageUrls",
         "category",
         "stockQuantity"
       ]
@@ -258,3 +261,4 @@
     "reasoning": "The Firestore structure is designed to support a clothing website with user and admin authentication, product and order management, and a user storefront. It adheres to the principles of Authorization Independence, Clarity of Intent, DBAC (Database-Based Access Control), and QAPs (Rules are not Filters).\n\n*   **Authorization Independence:**  The structure leverages path-based ownership for user-specific data (orders) and does not rely on `get()` calls in security rules. Admin roles are managed via document existence in the `/roles_admin/{uid}` collection.\n*   **Clarity of Intent:**  Clear naming conventions and structural segregation (separate collections for products, users, and orders) make the authorization intent explicit.\n*   **DBAC (No Custom Claims):**  Admin status is determined by the existence of a document in `/roles_admin/{uid}`, eliminating the need for custom claims.\n*   **QAPs (Rules are not Filters):**  The product catalog is accessible with list operations, assuming no personalized filtering requirements. User-specific orders are accessed via path-based ownership, enabling secure list operations.\n\nThe design incorporates structural segregation, separating product data (accessible to all) from user-specific order data. It also uses naming conventions (e.g., `userId` in `/users/{userId}/orders/{orderId}`) to clearly express relationships and ownership.\n\nDenormalization is employed where necessary. For example, if order access needs to be constrained based on product categories, the product category would need to be denormalized into the `Order` and `OrderItem` documents. However, based on the current requirements, this level of denormalization is not needed. The current structure achieves authorization independence without excessive denormalization."
   }
 }
+    

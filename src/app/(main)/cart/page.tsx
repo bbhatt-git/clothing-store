@@ -100,7 +100,7 @@ export default function CartPage() {
                           <div className="flex items-center gap-4">
                             <div className="relative w-16 h-20 rounded-md overflow-hidden">
                               <Image
-                                src={item.product.imageUrl}
+                                src={item.product.imageUrls[0]}
                                 alt={item.product.name}
                                 fill
                                 className="object-cover"
@@ -180,3 +180,5 @@ export default function CartPage() {
     </div>
   );
 }
+
+    

@@ -84,7 +84,7 @@ export default function OrderDetailPage({ params }: { params: { id: string } }) 
                     <TableRow key={index}>
                       <TableCell>
                         <div className="flex items-center gap-4">
-                           <Image src={item.product.imageUrl} alt={item.product.name} width={64} height={80} className="rounded-md object-cover" data-ai-hint="product image" />
+                           <Image src={item.product.imageUrls[0]} alt={item.product.name} width={64} height={80} className="rounded-md object-cover" data-ai-hint="product image" />
                            <span>{item.product.name}</span>
                         </div>
                       </TableCell>
@@ -119,3 +119,5 @@ export default function OrderDetailPage({ params }: { params: { id: string } }) 
     </div>
   );
 }
+
+    

@@ -17,15 +17,17 @@ export function ProductCard({ product }: { product: Product }) {
   if (!product) {
     return null;
   }
+  
+  const primaryImageUrl = product.imageUrls && product.imageUrls.length > 0 ? product.imageUrls[0] : null;
 
   return (
     <Card className="flex flex-col h-full overflow-hidden transition-all duration-300 hover:shadow-xl">
       <CardHeader className="p-0">
         <Link href={`/products/${product.id}`} className="block">
           <div className="aspect-[3/4] relative bg-muted">
-            {product.imageUrl ? (
+            {primaryImageUrl ? (
               <Image
-                src={product.imageUrl}
+                src={primaryImageUrl}
                 alt={product.name || 'Product Image'}
                 fill
                 className="object-cover"
@@ -59,3 +61,5 @@ export function ProductCard({ product }: { product: Product }) {
     </Card>
   );
 }
+
+    

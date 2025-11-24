@@ -98,7 +98,7 @@ export default function ProductsPage() {
                     alt={product.name || "Product image"}
                     className="aspect-square rounded-md object-cover"
                     height="64"
-                    src={product.imageUrl}
+                    src={product.imageUrls?.[0] || 'https://placehold.co/64x64'}
                     width="64"
                     data-ai-hint="product image"
                   />
@@ -142,3 +142,5 @@ export default function ProductsPage() {
     </Card>
   );
 }
+
+    

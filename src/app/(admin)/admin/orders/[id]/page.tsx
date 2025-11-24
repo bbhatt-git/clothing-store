@@ -78,7 +78,7 @@ export default function AdminOrderDetailPage() {
                 {order.items.map((item, index) => (
                   <li key={index} className="flex items-center justify-between">
                     <div className="flex items-center gap-4">
-                        <Image src={item.product.imageUrl} alt={item.product.name} width={48} height={48} className="rounded-md object-cover" data-ai-hint="product item" />
+                        <Image src={item.product.imageUrls[0]} alt={item.product.name} width={48} height={48} className="rounded-md object-cover" data-ai-hint="product item" />
                         <span className="text-sm font-medium">{item.product.name}</span>
                     </div>
                     <span className="text-sm text-muted-foreground">
@@ -138,3 +138,5 @@ export default function AdminOrderDetailPage() {
     </div>
   );
 }
+
+    

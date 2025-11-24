@@ -1,7 +1,7 @@
 'use client';
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, PlusCircle, Trash2 } from "lucide-react";
 import { useFirestore } from "@/firebase";
 import { collection, doc } from "firebase/firestore";
 import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
@@ -20,6 +20,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
+import Image from "next/image";
 
 export default function NewProductPage() {
   const firestore = useFirestore();
@@ -30,6 +31,20 @@ export default function NewProductPage() {
   const [description, setDescription] = useState('');
   const [stock, setStock] = useState(100);
   const [price, setPrice] = useState(24.99);
+  const [imageUrls, setImageUrls] = useState<string[]>([]);
+  const [newImageUrl, setNewImageUrl] = useState('');
+
+  const handleAddImageUrl = () => {
+    if (newImageUrl && !imageUrls.includes(newImageUrl)) {
+      setImageUrls([...imageUrls, newImageUrl]);
+      setNewImageUrl('');
+    }
+  };
+
+  const handleRemoveImageUrl = (urlToRemove: string) => {
+    setImageUrls(imageUrls.filter(url => url !== urlToRemove));
+  };
+
 
   const handlePublish = async () => {
     if (!firestore) return;
@@ -37,9 +52,12 @@ export default function NewProductPage() {
     const productsCollection = collection(firestore, 'products');
     const newProductRef = doc(productsCollection);
     const id = newProductRef.id;
-
-    // For now, let's pick a random placeholder image
-    const randomImage = PlaceHolderImages[Math.floor(Math.random() * PlaceHolderImages.length)];
+    
+    let finalImageUrls = imageUrls;
+    if (finalImageUrls.length === 0) {
+        const randomImage = PlaceHolderImages[Math.floor(Math.random() * PlaceHolderImages.length)];
+        finalImageUrls = [randomImage.imageUrl];
+    }
 
     const newProduct = {
       id,
@@ -47,7 +65,7 @@ export default function NewProductPage() {
       description,
       price,
       stockQuantity: stock,
-      imageUrl: randomImage.imageUrl,
+      imageUrls: finalImageUrls,
       category: "Apparel", // Default category for now
     };
 
@@ -104,6 +122,43 @@ export default function NewProductPage() {
                 </div>
               </CardContent>
             </Card>
+             <Card>
+                <CardHeader>
+                    <CardTitle>Product Images</CardTitle>
+                     <CardDescription>Add URLs for product images.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <div className="grid gap-4">
+                        <div className="flex items-center gap-2">
+                           <Input
+                                id="new-image-url"
+                                type="text"
+                                placeholder="https://example.com/image.jpg"
+                                value={newImageUrl}
+                                onChange={(e) => setNewImageUrl(e.target.value)}
+                            />
+                            <Button size="icon" onClick={handleAddImageUrl}>
+                                <PlusCircle className="h-4 w-4" />
+                            </Button>
+                        </div>
+                        <div className="grid grid-cols-3 gap-4">
+                        {imageUrls.map((url, index) => (
+                            <div key={index} className="relative group">
+                                <Image src={url} alt={`Product image ${index + 1}`} width={100} height={100} className="rounded-md object-cover w-full aspect-square" />
+                                <Button
+                                    variant="destructive"
+                                    size="icon"
+                                    className="absolute top-1 right-1 h-6 w-6 opacity-0 group-hover:opacity-100"
+                                    onClick={() => handleRemoveImageUrl(url)}
+                                >
+                                    <Trash2 className="h-4 w-4" />
+                                </Button>
+                            </div>
+                        ))}
+                        </div>
+                    </div>
+                </CardContent>
+            </Card>
             <Card>
                 <CardHeader>
                     <CardTitle>Stock & Price</CardTitle>
@@ -123,19 +178,6 @@ export default function NewProductPage() {
             </Card>
           </div>
           <div className="grid auto-rows-max items-start gap-4 lg:gap-8">
-            <Card className="overflow-hidden">
-              <CardHeader>
-                <CardTitle>Product Image</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid gap-2">
-                  <div className="grid w-full max-w-sm items-center gap-1.5">
-                    <Label htmlFor="picture">Picture</Label>
-                    <Input id="picture" type="file" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
             <Card>
               <CardHeader>
                 <CardTitle>Status</CardTitle>
@@ -153,3 +195,5 @@ export default function NewProductPage() {
     </div>
   );
 }
+
+    

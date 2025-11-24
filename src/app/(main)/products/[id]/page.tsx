@@ -10,12 +10,15 @@ import {
 } from '@/firebase';
 import { doc, DocumentReference, collection } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
-import { ShoppingCart, Minus, Plus } from 'lucide-react';
-import { Card } from '@/components/ui/card';
+import { ShoppingCart, Minus, Plus, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import type { Product } from '@/lib/definitions';
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
+import { cn } from '@/lib/utils';
+
 
 export default function ProductDetailPage() {
   const { id: productId } = useParams();
@@ -23,6 +26,8 @@ export default function ProductDetailPage() {
   const { user } = useUser();
   const { toast } = useToast();
   const [quantity, setQuantity] = useState(1);
+  const [api, setApi] = useState<any>()
+  const [current, setCurrent] = useState(0)
 
   const productRef = useMemoFirebase(() => {
     if (!firestore || !productId) return null;
@@ -30,6 +35,25 @@ export default function ProductDetailPage() {
   }, [firestore, productId]);
 
   const { data: product, isLoading } = useDoc<Product>(productRef);
+  
+   React.useEffect(() => {
+    if (!api) {
+      return
+    }
+ 
+    setCurrent(api.selectedScrollSnap())
+ 
+    const handleSelect = () => {
+      setCurrent(api.selectedScrollSnap())
+    }
+
+    api.on("select", handleSelect)
+    
+    return () => {
+      api.off("select", handleSelect)
+    }
+  }, [api])
+
 
   const handleAddToCart = () => {
     if (!user || !firestore || !product) {
@@ -72,18 +96,41 @@ export default function ProductDetailPage() {
   return (
     <div className="container mx-auto px-4 py-12">
       <div className="grid md:grid-cols-2 gap-12 items-start">
-        <Card className="overflow-hidden">
-          <div className="aspect-[3/4] relative">
-            <Image
-              src={product.imageUrl}
-              alt={product.name}
-              fill
-              className="object-cover"
-              data-ai-hint="product image"
-              sizes="(max-width: 768px) 100vw, 50vw"
-            />
-          </div>
-        </Card>
+        <div>
+          <Carousel setApi={setApi} className="w-full">
+            <CarouselContent>
+              {product.imageUrls?.map((url, index) => (
+                <CarouselItem key={index}>
+                  <Card className="overflow-hidden">
+                    <CardContent className="p-0">
+                      <div className="aspect-[3/4] relative">
+                        <Image
+                          src={url}
+                          alt={`${product.name} - image ${index + 1}`}
+                          fill
+                          className="object-cover"
+                          data-ai-hint="product image"
+                           sizes="(max-width: 768px) 100vw, 50vw"
+                        />
+                      </div>
+                    </CardContent>
+                  </Card>
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+            <CarouselPrevious className="absolute left-4 top-1/2 -translate-y-1/2" />
+            <CarouselNext className="absolute right-4 top-1/2 -translate-y-1/2" />
+          </Carousel>
+           <div className="py-2 text-center text-sm text-muted-foreground">
+              {product.imageUrls.length > 1 && (
+                <div className="flex justify-center gap-2 mt-4">
+                  {product.imageUrls.map((_, i) => (
+                    <button key={i} onClick={() => api.scrollTo(i)} className={cn("h-2 w-2 rounded-full", current === i ? "bg-primary" : "bg-muted")}></button>
+                  ))}
+                </div>
+              )}
+            </div>
+        </div>
 
         <div className="flex flex-col h-full">
           <div className="flex-grow">
@@ -137,3 +184,4 @@ export default function ProductDetailPage() {
     </div>
   );
 }
+    
