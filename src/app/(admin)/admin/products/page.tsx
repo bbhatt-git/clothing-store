@@ -110,7 +110,7 @@ export default function ProductsPage() {
                   </Badge>
                 </TableCell>
                 <TableCell className="hidden md:table-cell">
-                  ${product.price.toFixed(2)}
+                  {typeof product.price === 'number' ? `$${product.price.toFixed(2)}` : 'N/A'}
                 </TableCell>
                 <TableCell>
                   <DropdownMenu>
