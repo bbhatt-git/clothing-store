@@ -7,12 +7,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/icons";
 import React, { useEffect, useState } from "react";
-import { useAuth, useUser } from "@/firebase";
+import { useAuth, useUser, useFirestore } from "@/firebase";
 import { initiateEmailSignUp } from "@/firebase/non-blocking-login";
 import { useToast } from "@/hooks/use-toast";
 import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { doc } from "firebase/firestore";
-import { useFirestore } from "@/firebase";
 
 export default function SignupPage() {
   const auth = useAuth();
@@ -26,11 +25,7 @@ export default function SignupPage() {
   const [password, setPassword] = useState('');
 
   useEffect(() => {
-    if (!isUserLoading && user) {
-        if (!firestore) return;
-        // Log the user's UID to the console
-        console.log("New User UID:", user.uid);
-
+    if (!isUserLoading && user && firestore) {
         // Create user profile in Firestore
         const [firstName, ...lastNameParts] = fullName.split(' ');
         const userProfile = {
@@ -41,6 +36,8 @@ export default function SignupPage() {
             address: '',
         };
         const userDocRef = doc(firestore, 'users', user.uid);
+        
+        // Use non-blocking write with proper error handling
         setDocumentNonBlocking(userDocRef, userProfile, { merge: true });
         
         toast({
@@ -48,6 +45,9 @@ export default function SignupPage() {
           description: "To make this user an admin, copy the UID from the console and add it to the 'roles_admin' collection in your Firestore database.",
           duration: 9000,
         });
+
+        // Log UID to console for admin setup
+        console.log("New User UID for Admin Setup:", user.uid);
 
         router.push('/');
     }
