@@ -16,11 +16,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { Order, OrderStatus } from "@/lib/definitions";
+import type { Order } from "@/lib/definitions";
 import { useToast } from "@/hooks/use-toast";
 import { updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 
-const orderStatuses: OrderStatus[] = ["Pending", "Processing", "Shipped", "Delivered", "Cancelled"];
+const orderStatuses = ["Pending", "Processing", "Shipped", "Delivered", "Cancelled"];
 
 export default function AdminOrderDetailPage() {
   const { id: orderId } = useParams();
@@ -36,7 +36,7 @@ export default function AdminOrderDetailPage() {
 
   const { data: order, isLoading } = useDoc<Order>(orderRef);
 
-  const handleStatusChange = (newStatus: OrderStatus) => {
+  const handleStatusChange = (newStatus: Order["status"]) => {
     if (orderRef) {
       updateDocumentNonBlocking(orderRef, { status: newStatus });
       toast({ title: "Order status updated", description: `Order is now ${newStatus}.`});
@@ -78,7 +78,7 @@ export default function AdminOrderDetailPage() {
                 {order.items.map((item, index) => (
                   <li key={index} className="flex items-center justify-between">
                     <div className="flex items-center gap-4">
-                        <Image src={item.product.image.imageUrl} alt={item.product.name} width={48} height={48} className="rounded-md object-cover" data-ai-hint={item.product.image.imageHint} />
+                        <Image src={item.product.imageUrl} alt={item.product.name} width={48} height={48} className="rounded-md object-cover" data-ai-hint="product item" />
                         <span className="text-sm font-medium">{item.product.name}</span>
                     </div>
                     <span className="text-sm text-muted-foreground">

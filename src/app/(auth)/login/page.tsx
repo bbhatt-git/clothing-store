@@ -28,6 +28,7 @@ export default function LoginPage() {
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!auth) return;
     initiateEmailSignIn(auth, email, password);
     toast({
       title: "Logging in...",

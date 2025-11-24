@@ -13,7 +13,7 @@ import { useAuth, useUser, useFirestore } from '@/firebase';
 import { doc, getDoc } from 'firebase/firestore';
 
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Logo } from '@/components/icons';
 import { useToast } from '@/hooks/use-toast';
 
@@ -63,16 +63,20 @@ export default function AdminLayout({
     }
 
     const checkAdmin = async () => {
-      const adminRef = doc(firestore, "roles_admin", user.uid);
-      const adminDoc = await getDoc(adminRef);
-      if (!adminDoc.exists()) {
-        toast({
-          variant: "destructive",
-          title: "Access Denied",
-          description: "You do not have administrative privileges.",
-        });
-        auth.signOut();
-        router.replace('/admin/login');
+      if (firestore && user) {
+        const adminRef = doc(firestore, "roles_admin", user.uid);
+        const adminDoc = await getDoc(adminRef);
+        if (!adminDoc.exists()) {
+          toast({
+            variant: "destructive",
+            title: "Access Denied",
+            description: "You do not have administrative privileges.",
+          });
+          if(auth) {
+            auth.signOut();
+          }
+          router.replace('/admin/login');
+        }
       }
     };
 
@@ -88,7 +92,9 @@ export default function AdminLayout({
   }
 
   const handleLogout = () => {
-    auth.signOut();
+    if (auth) {
+      auth.signOut();
+    }
     router.push('/');
   };
 
@@ -121,6 +127,9 @@ export default function AdminLayout({
               </Button>
             </SheetTrigger>
             <SheetContent side="left" className="flex flex-col">
+              <SheetHeader>
+                <SheetTitle className="sr-only">Admin Menu</SheetTitle>
+              </SheetHeader>
               <nav className="grid gap-2 text-lg font-medium">
                 <Link
                   href="/"

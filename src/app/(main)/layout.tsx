@@ -10,7 +10,9 @@ function Header() {
   const auth = useAuth();
 
   const handleLogout = () => {
-    auth.signOut();
+    if (auth) {
+      auth.signOut();
+    }
   };
 
   return (

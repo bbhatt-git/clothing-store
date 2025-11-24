@@ -27,6 +27,7 @@ export default function SignupPage() {
 
   useEffect(() => {
     if (!isUserLoading && user) {
+        if (!firestore) return;
         // Log the user's UID to the console
         console.log("New User UID:", user.uid);
 
@@ -54,6 +55,7 @@ export default function SignupPage() {
 
   const handleSignup = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!auth) return;
     initiateEmailSignUp(auth, email, password);
     toast({
         title: "Creating account...",

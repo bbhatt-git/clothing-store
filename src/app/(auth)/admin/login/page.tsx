@@ -25,7 +25,7 @@ export default function AdminLoginPage() {
   
   useEffect(() => {
     const checkAdmin = async () => {
-      if (!isUserLoading && user) {
+      if (!isUserLoading && user && firestore) {
         const adminRef = doc(firestore, "roles_admin", user.uid);
         const adminDoc = await getDoc(adminRef);
         if (adminDoc.exists()) {
@@ -36,7 +36,9 @@ export default function AdminLoginPage() {
             title: "Access Denied",
             description: "You do not have administrative privileges.",
           });
-          auth.signOut();
+          if (auth) {
+            auth.signOut();
+          }
         }
       }
     };
@@ -46,6 +48,7 @@ export default function AdminLoginPage() {
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!auth) return;
      initiateEmailSignIn(auth, email, password);
      toast({
       title: "Logging in...",
