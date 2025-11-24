@@ -1,0 +1,164 @@
+/**
+ * Core Philosophy: This ruleset enforces a security model with three distinct access tiers:
+ * 1. Public: The product catalog is readable by anyone, including unauthenticated users, to allow for browsing.
+ * 2. User-Owned: User profiles and order histories are strictly private. Access is restricted to the authenticated user who owns the data.
+ * 3. Admin: Administrative users have elevated privileges to manage the entire system, including the product catalog and viewing user data.
+ *
+ * Data Structure: Data is organized into logical, top-level collections. User-specific data like orders and order items are nested within a `/users/{userId}` path to create a clear ownership hierarchy. Admin roles are managed via a separate `/roles_admin` collection, following a Database-Based Access Control (DBAC) pattern.
+ *
+ * Key Security Decisions:
+ * - Admin status is determined by the existence of a user's UID document in the `/roles_admin` collection. This is a secure and performant method that avoids custom claims.
+ * - Listing users or admins is explicitly disallowed to prevent user enumeration and protect privacy.
+ * - The product catalog (`/products`) is globally readable but can only be modified by admins, ensuring catalog integrity.
+ * - Writes to the `/roles_admin` collection are disabled from the client-side to prevent self-promotion of privileges. Role management must be handled server-side (e.g., Cloud Functions, Firebase Console).
+ *
+ * Denormalization for Authorization: This ruleset uses a dedicated `/roles_admin/{userId}` collection to manage admin privileges. This avoids slow or impossible lookups across other collections and keeps authorization logic clean. For user data, ownership is established via the document path (e.g., `/users/{userId}`), which is the most performant method. Relational integrity fields (e.g., `userId` within an order document) are validated against the path to ensure consistency.
+ *
+ * Structural Segregation: The ruleset clearly separates public data (`/products`) from private, user-specific data (`/users`). This separation simplifies rules and improves security by preventing accidental data leakage through overly broad list queries.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ----------------------------------------------------------------
+    // Helper Functions
+    // ----------------------------------------------------------------
+
+    /**
+     * Checks if the user is signed in.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the currently authenticated user's UID matches the provided userId.
+     * This is the foundation of the user-ownership model.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+    
+    /**
+     * Checks if a document exists at the requested path.
+     * Crucial for safe update and delete operations.
+     */
+    function isExistingDoc() {
+      return resource != null;
+    }
+
+    /**
+     * Checks if the user is an admin by verifying the existence of their
+     * UID in the roles_admin collection. This is a performant DBAC pattern.
+     */
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
+    /**
+     * Combines an ownership check with an existence check.
+     * Used for update and delete to ensure a user can only modify their own existing documents.
+     */
+    function isOwnerOfExistingDoc(userId) {
+      return isOwner(userId) && isExistingDoc();
+    }
+    
+    /**
+     * Combines an admin check with an existence check.
+     * Used for admin update and delete operations.
+     */
+    function isAdminAndDocExists() {
+      return isAdmin() && isExistingDoc();
+    }
+
+    // ----------------------------------------------------------------
+    // Collection Rules
+    // ----------------------------------------------------------------
+
+    /**
+     * @description Publicly readable product catalog. Writes are restricted to admins.
+     * @path /products/{productId}
+     * @allow (get) Any user, signed in or not, can view a product.
+     * @deny (create) A non-admin user cannot create a new product.
+     * @principle Public read with role-based write access. Ensures catalog integrity.
+     */
+    match /products/{productId} {
+      allow get, list: if true;
+      allow create: if isAdmin();
+      allow update, delete: if isAdminAndDocExists();
+    }
+
+    /**
+     * @description Manages user profile data. Each user has exclusive access to their own document.
+     * @path /users/{userId}
+     * @allow (create) A new user can create their own user profile document (`/users/abc`) if their UID is `abc`.
+     * @deny (get) A user (`/users/abc`) cannot get another user's profile (`/users/xyz`).
+     * @deny (list) No user can list all documents in the `/users` collection.
+     * @principle Restricts access to a user's own data tree and prevents user enumeration.
+     */
+    match /users/{userId} {
+      // Admins can read any user profile. Users can read their own.
+      allow get: if isOwner(userId) || isAdmin();
+      // Listing all users is forbidden to prevent enumeration.
+      allow list: if false;
+      // A user can create their own profile document.
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      // A user can update their own profile. Admins can also update profiles.
+      // Enforces immutability of the user ID field.
+      allow update: if (isOwnerOfExistingDoc(userId) || isAdminAndDocExists()) && request.resource.data.id == resource.data.id;
+      // A user can delete their own profile. Admins can also delete profiles.
+      allow delete: if isOwnerOfExistingDoc(userId) || isAdminAndDocExists();
+
+      /**
+       * @description A user's collection of orders.
+       * @path /users/{userId}/orders/{orderId}
+       * @allow (create) An authenticated user can create an order for themselves under their own path.
+       * @deny (get) A user cannot read an order that belongs to another user.
+       * @principle Enforces document ownership for all operations within a user's data tree.
+       */
+      match /orders/{orderId} {
+        // Owner or admin can read/list their orders.
+        allow get, list: if isOwner(userId) || isAdmin();
+        // Owner or admin can create orders. Validate the nested userId for consistency.
+        allow create: if (isOwner(userId) || isAdmin()) && request.resource.data.userId == userId;
+        // Owner or admin can update their own existing orders. Enforce userId immutability.
+        allow update: if (isOwnerOfExistingDoc(userId) || isAdminAndDocExists()) && request.resource.data.userId == resource.data.userId;
+        // Owner or admin can delete their own existing orders.
+        allow delete: if isOwnerOfExistingDoc(userId) || isAdminAndDocExists();
+
+        /**
+         * @description Items within a specific user order. Inherits permissions from the parent order.
+         * @path /users/{userId}/orders/{orderId}/orderItems/{orderItemId}
+         * @allow (get) The user who owns the parent order can read its items.
+         * @deny (create) A user cannot add items to an order that is not theirs.
+         * @principle Inherits ownership context from the parent document path for strict data isolation.
+         */
+        match /orderItems/{orderItemId} {
+          // Access is granted if the user owns the parent order path, or if they are an admin.
+          allow get, list: if isOwner(userId) || isAdmin();
+          // Validate the nested orderId to ensure relational integrity on create.
+          allow create: if (isOwner(userId) || isAdmin()) && request.resource.data.orderId == orderId;
+          // Ensure the orderId cannot be changed on update.
+          allow update: if (isOwnerOfExistingDoc(userId) || isAdminAndDocExists()) && request.resource.data.orderId == resource.data.orderId;
+          allow delete: if isOwnerOfExistingDoc(userId) || isAdminAndDocExists();
+        }
+      }
+    }
+
+    /**
+     * @description Stores admin roles. Document existence implies admin status.
+     * @path /roles_admin/{userId}
+     * @allow (get) An admin can check if another user is an admin.
+     * @deny (list) No user can list all admins.
+     * @deny (create, update, delete) All client-side writes are forbidden to prevent self-promotion.
+     * @principle Secures role management by making it read-only from the client. Roles must be assigned server-side.
+     */
+    match /roles_admin/{userId} {
+      allow get: if isAdmin();
+      allow list: if false;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}
