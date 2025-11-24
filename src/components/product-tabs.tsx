@@ -14,7 +14,7 @@ interface ProductTabsProps {
 export function ProductTabs({ products }: ProductTabsProps) {
   const categories = useMemo(() => {
     const allCategories = products.map(p => p.category).filter(Boolean);
-    return ['All', ...Array.from(new Set(allCategories))];
+    return ['All', ...Array.from(new Set(allCategories as string[]))];
   }, [products]);
 
   const [selectedTab, setSelectedTab] = useState('All');
@@ -37,7 +37,7 @@ export function ProductTabs({ products }: ProductTabsProps) {
   }, [products, selectedTab, searchTerm]);
 
   return (
-    <Tabs defaultValue="All" onValueChange={setSelectedTab} className="w-full">
+    <Tabs value={selectedTab} onValueChange={setSelectedTab} className="w-full">
         <div className="flex flex-col md:flex-row items-center gap-4 mb-8">
             <div className="relative w-full md:w-auto md:flex-grow">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
@@ -48,7 +48,7 @@ export function ProductTabs({ products }: ProductTabsProps) {
                     onChange={(e) => setSearchTerm(e.target.value)}
                 />
             </div>
-            <TabsList className="grid w-full md:w-auto grid-cols-2 md:grid-cols-4 lg:grid-cols-5">
+            <TabsList className="grid w-full overflow-x-auto md:w-auto grid-cols-2 sm:grid-cols-3 md:grid-cols-none md:flex">
                 {categories.map(category => (
                 <TabsTrigger key={category} value={category}>
                     {category}
@@ -56,9 +56,11 @@ export function ProductTabs({ products }: ProductTabsProps) {
                 ))}
             </TabsList>
        </div>
-      <TabsContent value={selectedTab}>
-        <ProductGrid products={filteredProducts} />
-      </TabsContent>
+       {categories.map(category => (
+          <TabsContent key={category} value={category}>
+            <ProductGrid products={filteredProducts} />
+          </TabsContent>
+       ))}
     </Tabs>
   );
 }
