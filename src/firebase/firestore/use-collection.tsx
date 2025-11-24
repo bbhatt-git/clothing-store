@@ -91,6 +91,15 @@ export function useCollection<T = any>(
             ? (memoizedTargetRefOrQuery as CollectionReference).path
             : (memoizedTargetRefOrQuery as unknown as InternalQuery)._query.path.canonicalString()
 
+        // Do not create a contextual error for root path queries, as they are expected to fail
+        // and usually indicate a component is waiting for props.
+        if (path === '') {
+            setError(new Error("Firestore query path is empty. This is often a temporary state while data is loading."));
+            setData(null);
+            setIsLoading(false);
+            return;
+        }
+
         const contextualError = new FirestorePermissionError({
           operation: 'list',
           path,
