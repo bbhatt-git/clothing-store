@@ -1,3 +1,52 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "classic-tee",
+      "description": "A classic white t-shirt for everyday wear.",
+      "imageUrl": "https://images.unsplash.com/photo-1576417677573-8454350443ec?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHx3aGl0ZSUyMHQtc2hpcnR8ZW58MHx8fHwxNzYzOTQ2NjY5fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "white t-shirt"
+    },
+    {
+      "id": "denim-jeans",
+      "description": "Stylish and comfortable blue denim jeans.",
+      "imageUrl": "https://images.unsplash.com/photo-1621059591080-d5db06386b53?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxkZW5pbSUyMGplYW5zfGVufDB8fHx8MTc2Mzg4MDI3M3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "denim jeans"
+    },
+    {
+      "id": "leather-jacket",
+      "description": "A cool black leather jacket for a timeless look.",
+      "imageUrl": "https://images.unsplash.com/photo-1578198576866-7e0ba6078128?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxsZWF0aGVyJTIwamFja2V0fGVufDB8fHx8MTc2Mzk3ODA5NHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "leather jacket"
+    },
+    {
+      "id": "summer-dress",
+      "description": "A light and airy summer dress with floral patterns.",
+      "imageUrl": "https://images.unsplash.com/photo-1593105522065-9a6ecd21aeb2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxzdW1tZXIlMjBkcmVzc3xlbnwwfHx8fDE3NjM5NTk5MjB8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "summer dress"
+    },
+    {
+      "id": "wool-sweater",
+      "description": "A cozy wool sweater for cold days.",
+      "imageUrl": "https://images.unsplash.com/photo-1570043996664-1e11b373ddb7?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHx3b29sJTIwc3dlYXRlcnxlbnwwfHx8fDE3NjM5NTc2MjF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "wool sweater"
+    },
+    {
+      "id": "running-sneakers",
+      "description": "High-performance sneakers for your daily run.",
+      "imageUrl": "https://images.unsplash.com/photo-1643238232568-c67dc1ed4d5e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxydW5uaW5nJTIwc25lYWtlcnN8ZW58MHx8fHwxNzYzODgyNjQzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "running sneakers"
+    },
+    {
+      "id": "formal-shirt",
+      "description": "A crisp white formal shirt for business meetings.",
+      "imageUrl": "https://images.unsplash.com/photo-1603252110481-7ba873bf42ab?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxmb3JtYWwlMjBzaGlydHxlbnwwfHx8fDE3NjM5MzQwODJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "formal shirt"
+    },
+    {
+      "id": "cargo-shorts",
+      "description": "Durable and practical cargo shorts for outdoor adventures.",
+      "imageUrl": "https://images.unsplash.com/photo-1533646281814-761f53fc5483?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxjYXJnbyUyMHNob3J0c3xlbnwwfHx8fDE3NjM4ODUzMjV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "cargo shorts"
+    }
+  ]
 }
