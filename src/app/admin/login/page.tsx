@@ -57,44 +57,46 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <Card className="mx-auto max-w-sm w-full">
-      <CardHeader className="text-center">
-        <Link href="/" className="inline-block mb-4">
-          <Logo className="h-8 w-8 mx-auto text-primary" />
-        </Link>
-        <CardTitle className="text-2xl font-headline">Admin Access</CardTitle>
-        <CardDescription>Enter your credentials to access the dashboard</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={handleLogin}>
-          <div className="grid gap-4">
-            <div className="grid gap-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="admin@example.com"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
+    <div className="flex items-center justify-center min-h-screen bg-secondary">
+      <Card className="mx-auto max-w-sm w-full">
+        <CardHeader className="text-center">
+          <Link href="/" className="inline-block mb-4">
+            <Logo className="h-8 w-8 mx-auto text-primary" />
+          </Link>
+          <CardTitle className="text-2xl font-headline">Admin Access</CardTitle>
+          <CardDescription>Enter your credentials to access the dashboard</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleLogin}>
+            <div className="grid gap-4">
+              <div className="grid gap-2">
+                <Label htmlFor="email">Email</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="admin@example.com"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="password">Password</Label>
+                <Input 
+                  id="password" 
+                  type="password" 
+                  required 
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+              </div>
+              <Button type="submit" className="w-full">
+                Login
+              </Button>
             </div>
-            <div className="grid gap-2">
-              <Label htmlFor="password">Password</Label>
-              <Input 
-                id="password" 
-                type="password" 
-                required 
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </div>
-            <Button type="submit" className="w-full">
-              Login
-            </Button>
-          </div>
-        </form>
-      </CardContent>
-    </Card>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
   );
 }

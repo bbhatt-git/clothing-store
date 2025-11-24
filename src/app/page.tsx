@@ -1,18 +1,37 @@
-'use client';
-import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
+
 import { collection } from "firebase/firestore";
 import { ProductCard } from "@/components/product-card";
 import type { Product } from "@/lib/definitions";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { initializeFirebase } from "@/firebase/server";
+import { getDocs } from "firebase/firestore";
 
-export default function HomePage() {
-  const firestore = useFirestore();
-  const productsCollection = useMemoFirebase(
-    () => (firestore ? collection(firestore, 'products') : null),
-    [firestore]
-  );
-  const { data: products, isLoading } = useCollection<Product>(productsCollection);
+export const metadata = {
+  title: 'Clothing Website',
+  description: 'The best clothing in town.',
+};
+
+async function getProducts() {
+  const { firestore } = initializeFirebase();
+  if (!firestore) {
+    return [];
+  }
+  try {
+    const productsCollection = collection(firestore, 'products');
+    const productSnapshot = await getDocs(productsCollection);
+    const productList = productSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as Product[];
+    return productList;
+  } catch (error) {
+    console.error("Error fetching products:", error);
+    // In a real app, you might want to handle this more gracefully
+    return [];
+  }
+}
+
+export default async function HomePage() {
+  const products = await getProducts();
+  const isLoading = false; // Data is fetched on the server, so it's never in a loading state on the client
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -32,7 +51,7 @@ export default function HomePage() {
             <h2 className="text-2xl font-semibold mb-2">No Products Yet</h2>
             <p className="text-muted-foreground mb-4">Check back soon or visit the admin dashboard to add new products.</p>
             <Button asChild>
-                <Link href="/admin/products">Go to Admin</Link>
+                <Link href="/admin">Go to Admin</Link>
             </Button>
         </div>
       ) : (

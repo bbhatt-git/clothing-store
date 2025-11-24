@@ -62,7 +62,7 @@ export default function AdminLayout({
     if (isUserLoading) return; 
 
     if (!user) {
-      router.replace('/admin/login');
+      router.replace('/login');
       return;
     }
 
@@ -80,7 +80,7 @@ export default function AdminLayout({
               if(auth) {
                 await auth.signOut();
               }
-              router.replace('/admin/login');
+              router.replace('/login');
             }
         } catch (error) {
             console.error("Error checking admin status:", error);
@@ -92,7 +92,7 @@ export default function AdminLayout({
             if (auth) {
                 await auth.signOut();
             }
-            router.replace('/admin/login');
+            router.replace('/login');
         }
       }
     };
