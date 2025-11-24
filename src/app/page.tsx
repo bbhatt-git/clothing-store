@@ -1,4 +1,3 @@
-
 import { collection, getDocs } from "firebase/firestore";
 import { ProductGrid } from "@/app/product-grid";
 import type { Product } from "@/lib/definitions";

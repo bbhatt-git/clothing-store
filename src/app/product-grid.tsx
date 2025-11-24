@@ -1,4 +1,3 @@
-
 import { ProductCard } from "@/components/product-card";
 import type { Product } from "@/lib/definitions";
 
