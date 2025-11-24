@@ -15,7 +15,7 @@ import { Separator } from '@/components/ui/separator';
 import { CreditCard, Lock } from 'lucide-react';
 import { useUser, useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import {
-  addDocumentNonBlocking,
+  deleteDocumentNonBlocking,
   setDocumentNonBlocking,
 } from '@/firebase/non-blocking-updates';
 import { collection, doc } from 'firebase/firestore';
@@ -83,12 +83,10 @@ export default function CheckoutPage() {
     // Use setDocumentNonBlocking to create the order
     setDocumentNonBlocking(newOrderRef, newOrder, {});
 
-    // For simplicity, we'll assume payment is successful and clear the cart.
-    // In a real app, you would handle payment processing here.
+    // Clear the cart after placing the order
     cartItems.forEach(item => {
       const cartItemRef = doc(firestore, `users/${user.uid}/cart`, item.id);
-      // This should be `deleteDocumentNonBlocking` but we'll re-implement that later if needed
-      setDocumentNonBlocking(doc(firestore, `users/${user.uid}/cart`, item.id), {}, {});
+      deleteDocumentNonBlocking(cartItemRef);
     });
 
     toast({
