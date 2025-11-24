@@ -1,10 +1,18 @@
+'use client';
 import Link from "next/link";
-import { ShoppingCart, User } from "lucide-react";
-
+import { ShoppingCart, User, LogOut, LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/icons";
+import { useAuth, useUser } from "@/firebase";
 
 function Header() {
+  const { user, isUserLoading } = useUser();
+  const auth = useAuth();
+
+  const handleLogout = () => {
+    auth.signOut();
+  };
+
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-16 items-center">
@@ -20,18 +28,29 @@ function Header() {
                 <span className="sr-only">Shopping Cart</span>
               </Link>
             </Button>
-            <Button variant="ghost" asChild>
-               <Link href="/login">Login</Link>
-            </Button>
-             <Button asChild>
-               <Link href="/signup">Sign Up</Link>
-            </Button>
-             <Button variant="ghost" size="icon" asChild>
-                <Link href="/account/orders">
-                  <User className="h-5 w-5" />
-                  <span className="sr-only">Account</span>
-                </Link>
-             </Button>
+            {!isUserLoading && user ? (
+              <>
+                <Button variant="ghost" size="icon" asChild>
+                  <Link href="/account/orders">
+                    <User className="h-5 w-5" />
+                    <span className="sr-only">Account</span>
+                  </Link>
+                </Button>
+                <Button variant="ghost" size="icon" onClick={handleLogout}>
+                   <LogOut className="h-5 w-5" />
+                   <span className="sr-only">Logout</span>
+                </Button>
+              </>
+            ) : (
+               <>
+                <Button variant="ghost" asChild>
+                  <Link href="/login">Login</Link>
+                </Button>
+                 <Button asChild>
+                   <Link href="/signup">Sign Up</Link>
+                </Button>
+               </>
+            )}
           </nav>
         </div>
       </div>
