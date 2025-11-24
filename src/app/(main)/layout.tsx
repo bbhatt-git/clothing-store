@@ -1,6 +1,6 @@
 'use client';
 import Link from "next/link";
-import { ShoppingCart, User, LogOut, LogIn } from "lucide-react";
+import { ShoppingCart, User, LogOut, LogIn, Github, Linkedin, Twitter, Mail, MapPin, ArrowUp, ArrowUpCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/icons";
 import { useAuth, useUser } from "@/firebase";
@@ -61,10 +61,74 @@ function Header() {
 }
 
 function Footer() {
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  
   return (
-    <footer className="border-t">
-      <div className="container py-8 text-center text-sm text-muted-foreground">
-        <p>&copy; {new Date().getFullYear()} ACME Wear. All rights reserved.</p>
+    <footer className="bg-card text-card-foreground">
+      <div className="container py-12 px-4 md:px-6">
+        <div className="grid gap-8 md:grid-cols-4">
+          <div className="space-y-4">
+             <Link href="/" className="flex items-center space-x-2">
+                <Logo className="h-8 w-8 text-primary" />
+                <span className="font-extrabold text-xl inline-block">ACME Wear</span>
+            </Link>
+            <p className="text-muted-foreground">
+              Turning ideas into real-world solutions. Dedicated to building clean, accessible, and high-performance web applications.
+            </p>
+          </div>
+          <div className="space-y-4">
+            <h4 className="font-semibold text-lg">Quick Links</h4>
+            <ul className="space-y-2">
+              <li><Link href="/" className="text-muted-foreground hover:text-primary">Home</Link></li>
+              <li><Link href="#" className="text-muted-foreground hover:text-primary">About Us</Link></li>
+              <li><Link href="#" className="text-muted-foreground hover:text-primary">Shop</Link></li>
+              <li><Link href="#" className="text-muted-foreground hover:text-primary">Contact</Link></li>
+            </ul>
+          </div>
+          <div className="space-y-4">
+            <h4 className="font-semibold text-lg">Categories</h4>
+             <ul className="space-y-2">
+              <li><Link href="#" className="text-muted-foreground hover:text-primary">T-Shirts</Link></li>
+              <li><Link href="#" className="text-muted-foreground hover:text-primary">Jeans</Link></li>
+              <li><Link href="#" className="text-muted-foreground hover:text-primary">Jackets</Link></li>
+              <li><Link href="#" className="text-muted-foreground hover:text-primary">Accessories</Link></li>
+            </ul>
+          </div>
+          <div className="space-y-4">
+            <h4 className="font-semibold text-lg">Contact</h4>
+            <div className="space-y-2">
+               <a href="mailto:hello@acmewear.com" className="flex items-center gap-2 text-muted-foreground hover:text-primary">
+                <Mail className="h-5 w-5" />
+                hello@acmewear.com
+              </a>
+               <div className="flex items-center gap-2 text-muted-foreground">
+                <MapPin className="h-5 w-5" />
+                Kanchanpur, Nepal
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="border-t">
+        <div className="container py-6 px-4 md:px-6 flex items-center justify-between">
+           <p className="text-sm text-muted-foreground">&copy; {new Date().getFullYear()} ACME Wear. All rights reserved.</p>
+           <div className="flex items-center gap-2">
+              <Button variant="ghost" size="icon" asChild>
+                <a href="#" target="_blank" rel="noopener noreferrer"><Github className="h-5 w-5"/></a>
+              </Button>
+              <Button variant="ghost" size="icon" asChild>
+                <a href="#" target="_blank" rel="noopener noreferrer"><Linkedin className="h-5 w-5"/></a>
+              </Button>
+              <Button variant="ghost" size="icon" asChild>
+                <a href="#" target="_blank" rel="noopener noreferrer"><Twitter className="h-5 w-5"/></a>
+              </Button>
+              <Button variant="ghost" size="icon" onClick={scrollToTop}>
+                <ArrowUpCircle className="h-5 w-5"/>
+              </Button>
+           </div>
+        </div>
       </div>
     </footer>
   );
