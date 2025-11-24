@@ -3,6 +3,8 @@ import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
 import { collection } from "firebase/firestore";
 import { ProductCard } from "@/components/product-card";
 import type { Product } from "@/lib/definitions";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 export default function HomePage() {
   const firestore = useFirestore();
@@ -25,11 +27,21 @@ export default function HomePage() {
 
       {isLoading && <div className="text-center">Loading products...</div>}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
-        {products && products.map((product) => (
-          <ProductCard key={product.id} product={product} />
-        ))}
-      </div>
+      {!isLoading && (!products || products.length === 0) ? (
+        <div className="text-center py-16">
+            <h2 className="text-2xl font-semibold mb-2">No Products Yet</h2>
+            <p className="text-muted-foreground mb-4">Check back soon or visit the admin dashboard to add new products.</p>
+            <Button asChild>
+                <Link href="/admin/products">Go to Admin</Link>
+            </Button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+            {products && products.map((product) => (
+            <ProductCard key={product.id} product={product} />
+            ))}
+        </div>
+      )}
     </div>
   );
 }
