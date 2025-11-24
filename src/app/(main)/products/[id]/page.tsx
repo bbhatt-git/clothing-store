@@ -6,8 +6,8 @@ import {
   useFirestore,
   useMemoFirebase,
   useUser,
-  setDocumentNonBlocking,
 } from '@/firebase';
+import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates'
 import { doc, DocumentReference, collection } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { ShoppingCart, Minus, Plus } from 'lucide-react';
