@@ -1,7 +1,17 @@
-import { products } from "@/lib/data";
+'use client';
+import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
+import { collection } from "firebase/firestore";
 import { ProductCard } from "@/components/product-card";
+import type { Product } from "@/lib/definitions";
 
 export default function HomePage() {
+  const firestore = useFirestore();
+  const productsCollection = useMemoFirebase(
+    () => (firestore ? collection(firestore, 'products') : null),
+    [firestore]
+  );
+  const { data: products, isLoading } = useCollection<Product>(productsCollection);
+
   return (
     <div className="container mx-auto px-4 py-8">
       <section className="text-center mb-12">
@@ -13,8 +23,10 @@ export default function HomePage() {
         </p>
       </section>
 
+      {isLoading && <div className="text-center">Loading products...</div>}
+
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
-        {products.map((product) => (
+        {products && products.map((product) => (
           <ProductCard key={product.id} product={product} />
         ))}
       </div>

@@ -1,20 +1,30 @@
-import { notFound } from "next/navigation";
+'use client';
+import { notFound, useParams } from "next/navigation";
 import Image from "next/image";
-import { findProductById } from "@/lib/data";
+import { useDoc, useFirestore, useMemoFirebase } from "@/firebase";
+import { doc, DocumentReference } from "firebase/firestore";
 import { Button } from "@/components/ui/button";
 import { ShoppingCart, Minus, Plus } from "lucide-react";
 import {
   Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import type { Product } from "@/lib/definitions";
 
-export default function ProductDetailPage({ params }: { params: { id: string } }) {
-  const product = findProductById(params.id);
+export default function ProductDetailPage() {
+  const { id: productId } = useParams();
+  const firestore = useFirestore();
+
+  const productRef = useMemoFirebase(() => {
+    if (!firestore || !productId) return null;
+    return doc(firestore, 'products', productId as string) as DocumentReference<Product>;
+  }, [firestore, productId]);
+
+  const { data: product, isLoading } = useDoc<Product>(productRef);
+
+  if (isLoading) {
+    return <div className="container mx-auto px-4 py-12 text-center">Loading...</div>;
+  }
 
   if (!product) {
     notFound();
@@ -26,11 +36,11 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
         <Card className="overflow-hidden">
           <div className="aspect-[3/4] relative">
             <Image
-              src={product.image.imageUrl}
+              src={product.imageUrl}
               alt={product.name}
               fill
               className="object-cover"
-              data-ai-hint={product.image.imageHint}
+              data-ai-hint="product image"
               sizes="(max-width: 768px) 100vw, 50vw"
             />
           </div>
@@ -61,7 +71,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
             <Button size="lg" className="w-full transition-transform active:scale-95">
               <ShoppingCart className="mr-2 h-5 w-5" /> Add to Cart
             </Button>
-            <p className="text-sm text-center text-muted-foreground">In Stock: {product.stock} items</p>
+            <p className="text-sm text-center text-muted-foreground">{product.stockQuantity > 0 ? `In Stock: ${product.stockQuantity} items` : 'Out of Stock'}</p>
           </div>
         </div>
       </div>

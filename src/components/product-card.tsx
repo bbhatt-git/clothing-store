@@ -19,11 +19,11 @@ export function ProductCard({ product }: { product: Product }) {
         <Link href={`/products/${product.id}`} className="block">
           <div className="aspect-[3/4] relative">
             <Image
-              src={product.image.imageUrl}
+              src={product.imageUrl}
               alt={product.name}
               fill
               className="object-cover"
-              data-ai-hint={product.image.imageHint}
+              data-ai-hint="product image"
             />
           </div>
         </Link>
