@@ -1,5 +1,8 @@
+'use client';
 import Link from "next/link";
 import { MoreHorizontal, File } from "lucide-react";
+import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
+import { collectionGroup, query } from "firebase/firestore";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -25,9 +28,21 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { orders } from "@/lib/data";
+import type { Order } from "@/lib/definitions";
 
 export default function OrdersPage() {
+  const firestore = useFirestore();
+  
+  const ordersQuery = useMemoFirebase(
+    () => (firestore ? query(collectionGroup(firestore, "orders")) : null),
+    [firestore]
+  );
+  const { data: orders, isLoading } = useCollection<Order>(ordersQuery);
+
+  if (isLoading) {
+    return <div>Loading orders...</div>;
+  }
+  
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
@@ -57,7 +72,7 @@ export default function OrdersPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {orders.map((order) => (
+            {orders && orders.map((order) => (
               <TableRow key={order.id}>
                 <TableCell className="font-medium">{order.id}</TableCell>
                 <TableCell>{order.customerName}</TableCell>
@@ -67,7 +82,7 @@ export default function OrdersPage() {
                 <TableCell className="hidden md:table-cell">
                   {new Date(order.orderDate).toLocaleDateString()}
                 </TableCell>
-                <TableCell className="text-right">${order.total.toFixed(2)}</TableCell>
+                <TableCell className="text-right">${order.totalAmount.toFixed(2)}</TableCell>
                 <TableCell className="text-right">
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -79,9 +94,8 @@ export default function OrdersPage() {
                     <DropdownMenuContent align="end">
                       <DropdownMenuLabel>Actions</DropdownMenuLabel>
                       <DropdownMenuItem asChild>
-                        <Link href={`/admin/orders/${order.id}`}>View Details</Link>
+                        <Link href={`/admin/orders/${order.userId}_${order.id}`}>View Details</Link>
                       </DropdownMenuItem>
-                      <DropdownMenuItem>Cancel Order</DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </TableCell>

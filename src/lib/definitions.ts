@@ -1,12 +1,11 @@
-import type { ImagePlaceholder } from './placeholder-images';
-
 export type Product = {
   id: string;
   name: string;
   description: string;
   price: number;
-  image: ImagePlaceholder;
-  stock: number;
+  imageUrl: string;
+  category: string;
+  stockQuantity: number;
 };
 
 export type CartItem = {
@@ -18,17 +17,20 @@ export type OrderStatus = 'Pending' | 'Processing' | 'Shipped' | 'Delivered' | '
 
 export type Order = {
   id: string;
+  userId: string;
   customerName: string;
   customerEmail: string;
   items: CartItem[];
-  total: number;
+  totalAmount: number;
   status: OrderStatus;
-  orderDate: string;
+  orderDate: string; // ISO date string
   shippingAddress: string;
 };
 
-export type User = {
+export type UserProfile = {
   id: string;
-  name: string;
+  firstName: string;
+  lastName: string;
   email: string;
+  address: string;
 };

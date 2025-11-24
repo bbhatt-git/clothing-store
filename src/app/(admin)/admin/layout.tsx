@@ -1,28 +1,21 @@
+'use client';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import React, { useEffect } from 'react';
 import {
   Home,
   Package,
   ShoppingCart,
-  Users,
   PanelLeft,
   LogOut,
 } from 'lucide-react';
+import { useAuth, useUser, useFirestore } from '@/firebase';
+import { doc, getDoc } from 'firebase/firestore';
 
-import {
-  SidebarProvider,
-  Sidebar,
-  SidebarHeader,
-  SidebarContent,
-  SidebarMenu,
-  SidebarMenuItem,
-  SidebarMenuButton,
-  SidebarFooter,
-  SidebarTrigger,
-  SidebarInset,
-} from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Logo } from '@/components/icons';
+import { useToast } from '@/hooks/use-toast';
 
 const AdminNav = () => (
     <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
@@ -55,6 +48,50 @@ export default function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const { user, isUserLoading } = useUser();
+  const auth = useAuth();
+  const firestore = useFirestore();
+  const router = useRouter();
+  const { toast } = useToast();
+
+  useEffect(() => {
+    if (isUserLoading) return; 
+
+    if (!user) {
+      router.replace('/admin/login');
+      return;
+    }
+
+    const checkAdmin = async () => {
+      const adminRef = doc(firestore, "roles_admin", user.uid);
+      const adminDoc = await getDoc(adminRef);
+      if (!adminDoc.exists()) {
+        toast({
+          variant: "destructive",
+          title: "Access Denied",
+          description: "You do not have administrative privileges.",
+        });
+        auth.signOut();
+        router.replace('/admin/login');
+      }
+    };
+
+    checkAdmin();
+  }, [user, isUserLoading, router, firestore, auth, toast]);
+
+  if (isUserLoading || !user) {
+    return (
+        <div className="flex min-h-screen items-center justify-center">
+            <p>Loading...</p>
+        </div>
+    );
+  }
+
+  const handleLogout = () => {
+    auth.signOut();
+    router.push('/');
+  };
+
   return (
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
       <div className="hidden border-r bg-muted/40 md:block">
@@ -96,11 +133,9 @@ export default function AdminLayout({
               </nav>
             </SheetContent>
           </Sheet>
-          <Button asChild variant="ghost" size="icon">
-              <Link href="/">
-                <LogOut className="h-5 w-5" />
-                <span className="sr-only">Logout</span>
-              </Link>
+          <Button onClick={handleLogout} variant="ghost" size="icon">
+              <LogOut className="h-5 w-5" />
+              <span className="sr-only">Logout</span>
           </Button>
         </header>
         <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6 bg-background">

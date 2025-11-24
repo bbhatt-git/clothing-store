@@ -1,7 +1,13 @@
+'use client';
 import Link from "next/link";
-import { ArrowLeft, Upload } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
+import { useFirestore } from "@/firebase";
+import { collection, doc } from "firebase/firestore";
+import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import React, { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -13,8 +19,43 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 export default function NewProductPage() {
+  const firestore = useFirestore();
+  const router = useRouter();
+  const { toast } = useToast();
+  
+  const [name, setName] = useState('');
+  const [description, setDescription] = useState('');
+  const [stock, setStock] = useState(100);
+  const [price, setPrice] = useState(24.99);
+
+  const handlePublish = async () => {
+    if (!firestore) return;
+
+    const productsCollection = collection(firestore, 'products');
+    const newProductRef = doc(productsCollection);
+    const id = newProductRef.id;
+
+    // For now, let's pick a random placeholder image
+    const randomImage = PlaceHolderImages[Math.floor(Math.random() * PlaceHolderImages.length)];
+
+    const newProduct = {
+      id,
+      name,
+      description,
+      price,
+      stockQuantity: stock,
+      imageUrl: randomImage.imageUrl,
+      category: "Apparel", // Default category for now
+    };
+
+    await addDocumentNonBlocking(productsCollection, newProduct);
+    toast({ title: "Product Published", description: `${name} is now live.` });
+    router.push('/admin/products');
+  };
+
   return (
     <div className="grid flex-1 items-start gap-4 p-4 sm:px-6 sm:py-0 md:gap-8">
       <div className="mx-auto grid max-w-5xl flex-1 auto-rows-max gap-4">
@@ -47,6 +88,8 @@ export default function NewProductPage() {
                       type="text"
                       className="w-full"
                       placeholder="e.g. Classic Tee"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
                     />
                   </div>
                   <div className="grid gap-3">
@@ -54,6 +97,8 @@ export default function NewProductPage() {
                     <Textarea
                       id="description"
                       placeholder="A short description of the product."
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
                     />
                   </div>
                 </div>
@@ -67,11 +112,11 @@ export default function NewProductPage() {
                     <div className="grid gap-6 sm:grid-cols-2">
                          <div className="grid gap-3">
                             <Label htmlFor="stock">Stock</Label>
-                            <Input id="stock" type="number" placeholder="100"/>
+                            <Input id="stock" type="number" placeholder="100" value={stock} onChange={e => setStock(Number(e.target.value))}/>
                         </div>
                          <div className="grid gap-3">
                             <Label htmlFor="price">Price</Label>
-                            <Input id="price" type="number" placeholder="24.99"/>
+                            <Input id="price" type="number" placeholder="24.99" value={price} onChange={e => setPrice(Number(e.target.value))}/>
                         </div>
                     </div>
                 </CardContent>
@@ -96,10 +141,10 @@ export default function NewProductPage() {
                 <CardTitle>Status</CardTitle>
               </CardHeader>
               <CardContent>
-                 <Button size="sm" variant="secondary">
-                    Save Draft
+                 <Button size="sm" variant="secondary" onClick={() => router.push('/admin/products')}>
+                    Discard
                   </Button>
-                  <Button size="sm" className="ml-2">Publish Product</Button>
+                  <Button size="sm" className="ml-2" onClick={handlePublish}>Publish Product</Button>
               </CardContent>
             </Card>
           </div>

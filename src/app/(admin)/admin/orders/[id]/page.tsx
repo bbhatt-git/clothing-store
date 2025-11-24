@@ -1,8 +1,10 @@
+'use client';
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, useParams } from "next/navigation";
 import Image from "next/image";
-import { findOrderById } from "@/lib/data";
-import { ArrowLeft, ChevronLeft, ChevronRight, Copy, CreditCard, MoreVertical, Truck } from "lucide-react";
+import { useDoc, useFirestore, useMemoFirebase } from "@/firebase";
+import { doc, updateDoc, DocumentReference, DocumentData } from "firebase/firestore";
+import { ArrowLeft, CreditCard, MoreVertical, Truck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,15 +16,39 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { OrderStatus } from "@/lib/definitions";
+import type { Order, OrderStatus } from "@/lib/definitions";
+import { useToast } from "@/hooks/use-toast";
+import { updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 
 const orderStatuses: OrderStatus[] = ["Pending", "Processing", "Shipped", "Delivered", "Cancelled"];
 
-export default function AdminOrderDetailPage({ params }: { params: { id: string } }) {
-  const order = findOrderById(params.id);
+export default function AdminOrderDetailPage() {
+  const { id: orderId } = useParams();
+  const firestore = useFirestore();
+  const { toast } = useToast();
 
+  const orderRef = useMemoFirebase(() => {
+    if (!firestore || !orderId) return null;
+    const [userId, localOrderId] = (orderId as string).split('_');
+    if (!userId || !localOrderId) return null;
+    return doc(firestore, `users/${userId}/orders`, localOrderId) as DocumentReference<Order>;
+  }, [firestore, orderId]);
+
+  const { data: order, isLoading } = useDoc<Order>(orderRef);
+
+  const handleStatusChange = (newStatus: OrderStatus) => {
+    if (orderRef) {
+      updateDocumentNonBlocking(orderRef, { status: newStatus });
+      toast({ title: "Order status updated", description: `Order is now ${newStatus}.`});
+    }
+  };
+
+  if (isLoading) {
+    return <div>Loading order...</div>;
+  }
+  
   if (!order) {
-    notFound();
+    return notFound();
   }
 
   return (
@@ -40,12 +66,6 @@ export default function AdminOrderDetailPage({ params }: { params: { id: string 
         <Badge variant="outline" className="ml-auto sm:ml-0">
           {order.status}
         </Badge>
-        <div className="hidden items-center gap-2 md:ml-auto md:flex">
-          <Button variant="outline" size="sm">
-            Discard
-          </Button>
-          <Button size="sm">Save</Button>
-        </div>
       </div>
       <div className="grid gap-4 md:grid-cols-[1fr_250px] lg:grid-cols-3 lg:gap-8">
         <div className="grid auto-rows-max items-start gap-4 lg:col-span-2 lg:gap-8">
@@ -70,7 +90,7 @@ export default function AdminOrderDetailPage({ params }: { params: { id: string 
               </ul>
               <Separator className="my-4" />
               <div className="flex justify-end font-bold text-lg">
-                <span>Total: ${order.total.toFixed(2)}</span>
+                <span>Total: ${order.totalAmount.toFixed(2)}</span>
               </div>
             </CardContent>
           </Card>
@@ -90,7 +110,7 @@ export default function AdminOrderDetailPage({ params }: { params: { id: string 
               <CardTitle>Order Status</CardTitle>
             </CardHeader>
             <CardContent>
-              <Select defaultValue={order.status}>
+              <Select defaultValue={order.status} onValueChange={handleStatusChange}>
                 <SelectTrigger>
                   <SelectValue placeholder="Select status" />
                 </SelectTrigger>
@@ -111,7 +131,6 @@ export default function AdminOrderDetailPage({ params }: { params: { id: string 
             <CardContent className="text-sm">
                 <p className="font-medium">{order.customerName}</p>
                 <p className="text-muted-foreground">{order.customerEmail}</p>
-                <p className="mt-2 text-muted-foreground">{orders.length} orders</p>
             </CardContent>
           </Card>
         </div>
